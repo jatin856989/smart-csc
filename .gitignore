@@ -1,0 +1,8 @@
+node_modules/
+.next/
+out/
+.env*.local
+*.log
+Agri_Farmer_Card_*.pdf
+champa_devi_agri_card*.pdf
+
