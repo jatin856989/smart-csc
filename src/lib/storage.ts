@@ -1,12 +1,29 @@
 import { CardCategory, SavedCardRecord } from "./types";
 
-const HISTORY_KEY = "smartcsc_saved_cards_v1";
-const PINNED_KEY = "smartcsc_pinned_tools_v1";
+const HISTORY_KEY = "sevacraft_saved_cards_v1";
+const LEGACY_HISTORY_KEY = "smartcsc_saved_cards_v1";
+const PINNED_KEY = "sevacraft_pinned_tools_v1";
+const LEGACY_PINNED_KEY = "smartcsc_pinned_tools_v1";
+
+function readWithLegacyFallback(primaryKey: string, legacyKey: string): string | null {
+  const current = localStorage.getItem(primaryKey);
+  if (current !== null) return current;
+  const legacy = localStorage.getItem(legacyKey);
+  if (legacy !== null) {
+    try {
+      localStorage.setItem(primaryKey, legacy);
+    } catch {
+      // ignore quota errors
+    }
+    return legacy;
+  }
+  return null;
+}
 
 export function getSavedCards(): SavedCardRecord[] {
   if (typeof window === "undefined") return [];
   try {
-    const raw = localStorage.getItem(HISTORY_KEY);
+    const raw = readWithLegacyFallback(HISTORY_KEY, LEGACY_HISTORY_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed : [];
@@ -66,7 +83,7 @@ export function exportHistoryJson(): string {
     {
       version: 1,
       exportedAt: new Date().toISOString(),
-      source: "SmartCSC Studio",
+      source: "SevaCraft Studio",
       cards: getSavedCards(),
     },
     null,
@@ -97,7 +114,7 @@ export function importHistoryJson(jsonText: string): { added: number; total: num
 export function getPinnedTools(): string[] {
   if (typeof window === "undefined") return ["farmer-id", "aadhaar-card", "pan-card", "pvc-sheet"];
   try {
-    const raw = localStorage.getItem(PINNED_KEY);
+    const raw = readWithLegacyFallback(PINNED_KEY, LEGACY_PINNED_KEY);
     if (!raw) return ["farmer-id", "aadhaar-card", "pan-card", "pvc-sheet"];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed : [];

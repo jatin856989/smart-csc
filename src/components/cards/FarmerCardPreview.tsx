@@ -3,6 +3,7 @@
 import React from "react";
 import { FarmerCardData } from "@/lib/types";
 import { QrCodeImg } from "@/components/QrCodeImg";
+import { CardPairGrid, ResponsiveCardFrame } from "@/components/ResponsiveCardFrame";
 
 interface FarmerCardPreviewProps {
   data: FarmerCardData;
@@ -100,22 +101,17 @@ export function FarmerCardPreview({ data, frontRef, backRef }: FarmerCardPreview
     const extraCount = Math.max(0, data.landRecords.length - 4);
 
     return (
-      <div className="flex flex-col xl:flex-row items-center justify-center gap-5 overflow-x-auto py-1">
+      <CardPairGrid>
         {/* FRONT CARD (CR80: 428px x 270px = 85.6mm x 54mm * 5) */}
-        <div className="shrink-0">
-          <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1.5 text-center">
-            Front Side (85.6 × 54 mm)
-          </div>
-          <div
-            ref={frontRef}
-            style={{
-              width: 428,
-              height: 270,
-              background:
-                "linear-gradient(180deg, #f7f8f0 0%, #ffffff 28%, #f8faf3 78%, #dfe8cf 100%)",
-            }}
-            className="relative rounded-[10px] border border-slate-300 shadow-md overflow-hidden flex flex-col justify-between text-slate-900 select-none"
-          >
+        <ResponsiveCardFrame
+          label="Front Side (85.6 × 54 mm)"
+          cardRef={frontRef}
+          cardStyle={{
+            background:
+              "linear-gradient(180deg, #f7f8f0 0%, #ffffff 28%, #f8faf3 78%, #dfe8cf 100%)",
+          }}
+          className="relative rounded-[10px] border border-slate-300 shadow-md overflow-hidden flex flex-col justify-between text-slate-900 select-none"
+        >
             {/* Header */}
             <div className="px-3.5 pt-2 pb-1.5 flex items-center justify-between border-b border-[#84a973]/60">
               <AgriStackLogo />
@@ -201,24 +197,18 @@ export function FarmerCardPreview({ data, frontRef, backRef }: FarmerCardPreview
                 </span>
               </div>
             </div>
-          </div>
-        </div>
+        </ResponsiveCardFrame>
 
         {/* BACK CARD */}
-        <div className="shrink-0">
-          <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1.5 text-center">
-            Back Side (85.6 × 54 mm)
-          </div>
-          <div
-            ref={backRef}
-            style={{
-              width: 428,
-              height: 270,
-              background:
-                "linear-gradient(180deg, #f7f8f0 0%, #ffffff 26%, #f8faf3 78%, #dfe8cf 100%)",
-            }}
-            className="relative rounded-[10px] border border-slate-300 shadow-md overflow-hidden flex flex-col justify-between text-slate-900 select-none"
-          >
+        <ResponsiveCardFrame
+          label="Back Side (85.6 × 54 mm)"
+          cardRef={backRef}
+          cardStyle={{
+            background:
+              "linear-gradient(180deg, #f7f8f0 0%, #ffffff 26%, #f8faf3 78%, #dfe8cf 100%)",
+          }}
+          className="relative rounded-[10px] border border-slate-300 shadow-md overflow-hidden flex flex-col justify-between text-slate-900 select-none"
+        >
             {/* Header */}
             <div className="px-3 pt-2 pb-1.5 flex items-center justify-between border-b border-[#84a973]/60">
               <AgriStackLogo />
@@ -316,29 +306,23 @@ export function FarmerCardPreview({ data, frontRef, backRef }: FarmerCardPreview
                 <span>🌐 www.agristack.gov.in</span>
               </div>
             </div>
-          </div>
-        </div>
-      </div>
+        </ResponsiveCardFrame>
+      </CardPairGrid>
     );
   }
 
   // Template 2: Mera Kisan Card / Agri Card (matches champa_devi_agri_card (1).pdf)
   return (
-    <div className="flex flex-col xl:flex-row items-center justify-center gap-5 overflow-x-auto py-1">
+    <CardPairGrid>
       {/* FRONT */}
-      <div className="shrink-0">
-        <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1.5 text-center">
-          Front Side (85.6 × 54 mm)
-        </div>
-        <div
-          ref={frontRef}
-          style={{
-            width: 428,
-            height: 270,
-            background: "linear-gradient(135deg, #ecf4ed 0%, #ffffff 52%, #dfece1 100%)",
-          }}
-          className="relative rounded-[11px] border-[1.5px] border-[#107c41] shadow-md overflow-hidden flex flex-col justify-between text-slate-900 select-none"
-        >
+      <ResponsiveCardFrame
+        label="Front Side (85.6 × 54 mm)"
+        cardRef={frontRef}
+        cardStyle={{
+          background: "linear-gradient(135deg, #ecf4ed 0%, #ffffff 52%, #dfece1 100%)",
+        }}
+        className="relative rounded-[11px] border-[1.5px] border-[#107c41] shadow-md overflow-hidden flex flex-col justify-between text-slate-900 select-none"
+      >
           {/* Decorative leaf bottom-left */}
           <svg
             width="54"
@@ -424,23 +408,17 @@ export function FarmerCardPreview({ data, frontRef, backRef }: FarmerCardPreview
               <span className="font-bold text-[10px]">फार्मर आईडी</span>
             </div>
           </div>
-        </div>
-      </div>
+      </ResponsiveCardFrame>
 
       {/* BACK */}
-      <div className="shrink-0">
-        <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1.5 text-center">
-          Back Side (85.6 × 54 mm)
-        </div>
-        <div
-          ref={backRef}
-          style={{
-            width: 428,
-            height: 270,
-            background: "linear-gradient(135deg, #ecf4ed 0%, #ffffff 52%, #dfece1 100%)",
-          }}
-          className="relative rounded-[11px] border-[1.5px] border-[#107c41] shadow-md overflow-hidden flex flex-col justify-between text-slate-900 select-none"
-        >
+      <ResponsiveCardFrame
+        label="Back Side (85.6 × 54 mm)"
+        cardRef={backRef}
+        cardStyle={{
+          background: "linear-gradient(135deg, #ecf4ed 0%, #ffffff 52%, #dfece1 100%)",
+        }}
+        className="relative rounded-[11px] border-[1.5px] border-[#107c41] shadow-md overflow-hidden flex flex-col justify-between text-slate-900 select-none"
+      >
           {/* Header */}
           <div className="px-4 pt-3 pb-1 flex items-center justify-between">
             <div className="flex items-center gap-1">
@@ -514,8 +492,7 @@ export function FarmerCardPreview({ data, frontRef, backRef }: FarmerCardPreview
             </span>
             <span className="font-bold text-[10px]">फार्मर आईडी</span>
           </div>
-        </div>
-      </div>
-    </div>
+      </ResponsiveCardFrame>
+    </CardPairGrid>
   );
 }

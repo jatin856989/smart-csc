@@ -241,40 +241,71 @@ export default function LiveLookupsPage() {
           )}
 
           {postalResults.length > 0 && (
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs border-collapse">
-                <thead>
-                  <tr className="text-left text-[11px] font-semibold text-slate-500 border-b border-slate-200 dark:border-slate-800">
-                    <th className="py-2 pr-3">Post Office</th>
-                    <th className="py-2 pr-3">PIN Code</th>
-                    <th className="py-2 pr-3">Block / Branch Type</th>
-                    <th className="py-2 pr-3">District</th>
-                    <th className="py-2 pr-3">State</th>
-                    <th className="py-2">Delivery</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                  {postalResults.map((po, idx) => (
-                    <tr key={`${po.Name}_${idx}`}>
-                      <td className="py-2.5 pr-3 font-bold text-slate-900 dark:text-white">{po.Name}</td>
-                      <td className="py-2.5 pr-3 font-mono font-semibold text-teal-600 dark:text-teal-400">
+            <>
+              {/* Mobile stacked cards */}
+              <div className="md:hidden space-y-2.5">
+                {postalResults.map((po, idx) => (
+                  <div
+                    key={`m_${po.Name}_${idx}`}
+                    className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-3.5 space-y-1.5 text-xs"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="font-bold text-slate-900 dark:text-white">{po.Name}</div>
+                      <span className="shrink-0 font-mono font-bold text-teal-600 dark:text-teal-400">
                         {po.Pincode}
-                      </td>
-                      <td className="py-2.5 pr-3 text-slate-600 dark:text-slate-300">
-                        {po.Block || "—"} · {po.BranchType}
-                      </td>
-                      <td className="py-2.5 pr-3">{po.District}</td>
-                      <td className="py-2.5 pr-3">{po.State}</td>
-                      <td className="py-2.5">
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
-                          {po.DeliveryStatus}
-                        </span>
-                      </td>
+                      </span>
+                    </div>
+                    <div className="text-slate-600 dark:text-slate-300">
+                      {po.Block || "—"} · {po.BranchType}
+                    </div>
+                    <div className="flex items-center justify-between gap-2 pt-1">
+                      <span className="text-slate-500">
+                        {po.District}, {po.State}
+                      </span>
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
+                        {po.DeliveryStatus}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop table */}
+              <div className="hidden md:block">
+                <table className="w-full text-xs border-collapse">
+                  <thead>
+                    <tr className="text-left text-[11px] font-semibold text-slate-500 border-b border-slate-200 dark:border-slate-800">
+                      <th className="py-2 pr-3">Post Office</th>
+                      <th className="py-2 pr-3">PIN Code</th>
+                      <th className="py-2 pr-3">Block / Branch Type</th>
+                      <th className="py-2 pr-3">District</th>
+                      <th className="py-2 pr-3">State</th>
+                      <th className="py-2">Delivery</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                    {postalResults.map((po, idx) => (
+                      <tr key={`${po.Name}_${idx}`}>
+                        <td className="py-2.5 pr-3 font-bold text-slate-900 dark:text-white">{po.Name}</td>
+                        <td className="py-2.5 pr-3 font-mono font-semibold text-teal-600 dark:text-teal-400">
+                          {po.Pincode}
+                        </td>
+                        <td className="py-2.5 pr-3 text-slate-600 dark:text-slate-300">
+                          {po.Block || "—"} · {po.BranchType}
+                        </td>
+                        <td className="py-2.5 pr-3">{po.District}</td>
+                        <td className="py-2.5 pr-3">{po.State}</td>
+                        <td className="py-2.5">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
+                            {po.DeliveryStatus}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </div>
       )}

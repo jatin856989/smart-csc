@@ -118,13 +118,17 @@ export function PhotoCropModal({
         </div>
 
         <div className="p-5 flex flex-col items-center gap-4">
-          <div className="relative rounded-xl overflow-hidden border-2 border-dashed border-emerald-500/70 bg-white shadow-inner">
+          <div className="relative rounded-xl overflow-hidden border-2 border-dashed border-emerald-500/70 bg-white shadow-inner max-w-full">
             <canvas
               ref={canvasRef}
               onPointerDown={handlePointerDown}
               onPointerMove={handlePointerMove}
               onPointerUp={handlePointerUp}
-              style={{ width: viewportWidth, height: viewportHeight }}
+              style={{
+                width: "100%",
+                maxWidth: viewportWidth,
+                aspectRatio: `${viewportWidth} / ${viewportHeight}`,
+              }}
               className="block cursor-grab active:cursor-grabbing touch-none"
             />
           </div>
@@ -161,7 +165,7 @@ export function PhotoCropModal({
               </button>
             </div>
 
-            <div className="flex items-center justify-center gap-2">
+            <div className="flex flex-wrap items-center justify-center gap-2">
               <button
                 type="button"
                 onClick={() => setRotation((r) => r - 90)}

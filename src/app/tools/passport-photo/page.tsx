@@ -178,9 +178,9 @@ export default function PassportPhotoPage() {
       </div>
 
       {/* Sheet Preview */}
-      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 flex justify-center">
+      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4 sm:p-6 flex justify-center">
         {!photo ? (
-          <div className="py-16 text-center space-y-2">
+          <div className="py-12 sm:py-16 text-center space-y-2">
             <Camera className="w-8 h-8 text-slate-300 mx-auto" />
             <p className="text-xs text-slate-500">
               Upload a photo above to auto-crop to 35×45 mm and preview your ready-to-print sheet.
@@ -188,9 +188,9 @@ export default function PassportPhotoPage() {
           </div>
         ) : (
           <div
-            className="bg-white border border-slate-300 shadow-md p-4 grid gap-2"
+            className="w-full max-w-[520px] bg-white border border-slate-300 shadow-md p-2.5 sm:p-4 grid gap-1.5 sm:gap-2"
             style={{
-              gridTemplateColumns: `repeat(${sheet === "4x6" ? 4 : 5}, minmax(0, 92px))`,
+              gridTemplateColumns: `repeat(${sheet === "4x6" ? 4 : 5}, minmax(0, 1fr))`,
             }}
           >
             {Array.from({ length: copies }).map((_, idx) => (

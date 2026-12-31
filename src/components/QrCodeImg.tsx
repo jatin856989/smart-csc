@@ -14,7 +14,7 @@ export function QrCodeImg({ value, size = 180, className = "" }: QrCodeImgProps)
 
   useEffect(() => {
     let active = true;
-    const text = value.trim() || "SMARTCSC-EMPTY";
+    const text = value.trim() || "SEVACRAFT-EMPTY";
     QRCode.toDataURL(text, {
       width: size * 2,
       margin: 1,

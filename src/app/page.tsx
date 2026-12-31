@@ -142,7 +142,7 @@ export default function DashboardPage() {
               100% Free Local Edition · Exact CR80 (85.6 × 54 mm) PVC Print Quality
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
-              Welcome to SmartCSC Studio
+              Welcome to SevaCraft Studio
             </h1>
             <p className="text-sm text-emerald-100/85 mt-2.5 leading-relaxed">
               Generate crisp Farmer ID (AgriStack &amp; Mera Kisan), Aadhaar, PAN, Voter, and e-Shram PVC cards with live preview, PDF slip auto-fill, photo cropping, and instant A4 print-ready export — completely free in your browser.
@@ -166,21 +166,21 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-3 shrink-0">
-            <div className="rounded-2xl bg-white/10 border border-white/10 p-4 backdrop-blur-xs">
-              <Printer className="w-4 h-4 text-emerald-300 mb-2" />
-              <div className="text-xl font-bold">5</div>
-              <div className="text-[11px] text-emerald-100/75">Card Studios</div>
+          <div className="grid grid-cols-3 gap-2 sm:gap-3 shrink-0 w-full lg:w-auto">
+            <div className="rounded-2xl bg-white/10 border border-white/10 p-3 sm:p-4 backdrop-blur-xs">
+              <Printer className="w-4 h-4 text-emerald-300 mb-1.5 sm:mb-2" />
+              <div className="text-lg sm:text-xl font-bold">5</div>
+              <div className="text-[10px] sm:text-[11px] text-emerald-100/75">Card Studios</div>
             </div>
-            <div className="rounded-2xl bg-white/10 border border-white/10 p-4 backdrop-blur-xs">
-              <Zap className="w-4 h-4 text-amber-300 mb-2" />
-              <div className="text-xl font-bold">{recentCards.length}</div>
-              <div className="text-[11px] text-emerald-100/75">Saved Locally</div>
+            <div className="rounded-2xl bg-white/10 border border-white/10 p-3 sm:p-4 backdrop-blur-xs">
+              <Zap className="w-4 h-4 text-amber-300 mb-1.5 sm:mb-2" />
+              <div className="text-lg sm:text-xl font-bold">{recentCards.length}</div>
+              <div className="text-[10px] sm:text-[11px] text-emerald-100/75">Saved Locally</div>
             </div>
-            <div className="rounded-2xl bg-white/10 border border-white/10 p-4 backdrop-blur-xs">
-              <Shield className="w-4 h-4 text-teal-300 mb-2" />
-              <div className="text-xl font-bold">₹0</div>
-              <div className="text-[11px] text-emerald-100/75">Free Forever</div>
+            <div className="rounded-2xl bg-white/10 border border-white/10 p-3 sm:p-4 backdrop-blur-xs">
+              <Shield className="w-4 h-4 text-teal-300 mb-1.5 sm:mb-2" />
+              <div className="text-lg sm:text-xl font-bold">₹0</div>
+              <div className="text-[10px] sm:text-[11px] text-emerald-100/75">Free Forever</div>
             </div>
           </div>
         </div>
@@ -223,7 +223,7 @@ export default function DashboardPage() {
       <section className="space-y-3">
         <div>
           <h2 className="text-base font-bold text-slate-900 dark:text-white">
-            Free CSC Print &amp; Lookup Utilities
+            Free Print &amp; Lookup Utilities
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             Everyday VLE shop tools — ready to use with zero login

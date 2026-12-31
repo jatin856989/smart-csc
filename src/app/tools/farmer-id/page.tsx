@@ -316,7 +316,7 @@ function FarmerIdStudioInner() {
       )}
 
       {/* LIVE PREVIEW PANEL (Sticky/Top for instant visual feedback) */}
-      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 shadow-xs space-y-4">
+      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-5 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
           <div>
             <h2 className="text-sm font-bold text-slate-900 dark:text-white">
@@ -615,8 +615,8 @@ function FarmerIdStudioInner() {
       </div>
 
       {/* LAND RECORDS TABLE */}
-      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 space-y-3">
-        <div className="flex items-center justify-between">
+      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="text-sm font-bold text-slate-900 dark:text-white">
               3. Land Details Table (Back Side)
@@ -634,7 +634,60 @@ function FarmerIdStudioInner() {
           </button>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile stacked cards (no horizontal scroll on phones) */}
+        <div className="md:hidden space-y-3">
+          {data.landRecords.map((row, idx) => (
+            <div
+              key={row.id}
+              className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-3 space-y-2.5"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                  Land Parcel #{idx + 1}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => removeLandRow(row.id)}
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" /> Remove
+                </button>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                {(
+                  [
+                    ["state", "State"],
+                    ["district", "District"],
+                    ["subDist", "Sub Dist"],
+                    ["village", "Village"],
+                    ["khata", "Khata / S.No"],
+                    ["khasra", "Khasra / S/S"],
+                    ["area", "Area"],
+                  ] as const
+                ).map(([col, label]) => (
+                  <div key={col} className={col === "area" ? "col-span-2" : ""}>
+                    <label className="block text-[10px] font-semibold text-slate-500 mb-0.5">
+                      {label}
+                    </label>
+                    <input
+                      value={row[col]}
+                      onChange={(e) => updateLandRow(row.id, col, e.target.value)}
+                      className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs focus:outline-none focus:border-emerald-500"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+          {data.landRecords.length === 0 && (
+            <div className="py-6 text-center text-xs text-slate-400">
+              No land rows yet. Click &ldquo;Add Land Row&rdquo; above.
+            </div>
+          )}
+        </div>
+
+        {/* Desktop table */}
+        <div className="hidden md:block">
           <table className="w-full text-xs border-collapse">
             <thead>
               <tr className="text-left text-[11px] font-semibold text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
@@ -657,7 +710,7 @@ function FarmerIdStudioInner() {
                         <input
                           value={row[col]}
                           onChange={(e) => updateLandRow(row.id, col, e.target.value)}
-                          className="w-full min-w-[72px] px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs focus:outline-none focus:border-emerald-500"
+                          className="w-full min-w-0 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs focus:outline-none focus:border-emerald-500"
                         />
                       </td>
                     )

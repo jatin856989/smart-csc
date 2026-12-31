@@ -3,9 +3,9 @@ import "./globals.css";
 import { PortalShell } from "@/components/PortalShell";
 
 export const metadata: Metadata = {
-  title: "SmartCSC Studio — Free Card Maker & VLE Utility Portal",
+  title: "SevaCraft Studio — Free Card Maker & VLE Utility Portal",
   description:
-    "Modern Indian CSC & VLE portal for generating CR80 PVC Farmer ID (AgriStack), Aadhaar, PAN, Voter, e-Shram cards, Passport Photo sheets, and live IFSC/Pincode lookups.",
+    "Modern Indian digital seva & VLE studio for generating CR80 PVC Farmer ID (AgriStack), Aadhaar, PAN, Voter, e-Shram cards, Passport Photo sheets, and live IFSC/Pincode lookups.",
 };
 
 export default function RootLayout({

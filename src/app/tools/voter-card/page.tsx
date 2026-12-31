@@ -6,6 +6,7 @@ import { Vote, Upload, RotateCcw } from "lucide-react";
 import { VoterCardData } from "@/lib/types";
 import { QrCodeImg } from "@/components/QrCodeImg";
 import { CardActionToolbar } from "@/components/CardActionToolbar";
+import { CardPairGrid, ResponsiveCardFrame } from "@/components/ResponsiveCardFrame";
 import { PhotoCropModal } from "@/components/PhotoCropModal";
 import { getCardById, saveCardRecord } from "@/lib/storage";
 
@@ -82,7 +83,7 @@ function VoterStudioInner() {
       </div>
 
       {/* Live Preview */}
-      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 space-y-4">
+      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
           <div className="text-sm font-bold text-slate-900 dark:text-white">
             Live Preview (CR80 · 85.6 × 54 mm)
@@ -103,19 +104,16 @@ function VoterStudioInner() {
           />
         </div>
 
-        <div className="flex flex-col xl:flex-row items-center justify-center gap-5 overflow-x-auto py-1">
+        <CardPairGrid>
           {/* FRONT */}
-          <div className="shrink-0">
-            <div className="text-[11px] font-semibold text-slate-500 mb-1.5 text-center">Front Side</div>
-            <div
-              ref={frontRef}
-              style={{
-                width: 428,
-                height: 270,
-                background: "linear-gradient(145deg, #fff7ed 0%, #ffffff 50%, #eef2ff 100%)",
-              }}
-              className="rounded-[10px] border border-indigo-200 shadow-md overflow-hidden flex flex-col justify-between text-slate-900 select-none"
-            >
+          <ResponsiveCardFrame
+            label="Front Side (85.6 × 54 mm)"
+            cardRef={frontRef}
+            cardStyle={{
+              background: "linear-gradient(145deg, #fff7ed 0%, #ffffff 50%, #eef2ff 100%)",
+            }}
+            className="rounded-[10px] border border-indigo-200 shadow-md overflow-hidden flex flex-col justify-between text-slate-900 select-none"
+          >
               <div className="bg-gradient-to-r from-[#1e3a8a] to-[#312e81] text-white px-4 py-2 flex items-center justify-between">
                 <div className="leading-tight">
                   <div className="text-[9.5px] font-semibold opacity-90">भारत निर्वाचन आयोग</div>
@@ -171,21 +169,17 @@ function VoterStudioInner() {
               <div className="px-4 py-1.5 bg-indigo-50/90 border-t border-indigo-200 text-center text-[9px] font-bold text-indigo-900">
                 मतदाता फोटो पहचान पत्र · ELECTOR PHOTO IDENTITY CARD
               </div>
-            </div>
-          </div>
+          </ResponsiveCardFrame>
 
           {/* BACK */}
-          <div className="shrink-0">
-            <div className="text-[11px] font-semibold text-slate-500 mb-1.5 text-center">Back Side</div>
-            <div
-              ref={backRef}
-              style={{
-                width: 428,
-                height: 270,
-                background: "linear-gradient(145deg, #fff7ed 0%, #ffffff 50%, #eef2ff 100%)",
-              }}
-              className="rounded-[10px] border border-indigo-200 shadow-md overflow-hidden flex flex-col justify-between text-slate-900 select-none p-4"
-            >
+          <ResponsiveCardFrame
+            label="Back Side (85.6 × 54 mm)"
+            cardRef={backRef}
+            cardStyle={{
+              background: "linear-gradient(145deg, #fff7ed 0%, #ffffff 50%, #eef2ff 100%)",
+            }}
+            className="rounded-[10px] border border-indigo-200 shadow-md overflow-hidden flex flex-col justify-between text-slate-900 select-none p-4"
+          >
               <div className="flex items-start gap-3 flex-1">
                 <div className="p-1.5 bg-white border border-slate-300 rounded shrink-0">
                   <QrCodeImg value={qrPayload} size={90} />
@@ -216,9 +210,8 @@ function VoterStudioInner() {
                 <span>Download Date: {data.downloadDate}</span>
                 <span>Helpline: 1950 · voters.eci.gov.in</span>
               </div>
-            </div>
-          </div>
-        </div>
+          </ResponsiveCardFrame>
+        </CardPairGrid>
       </div>
 
       {/* Form */}

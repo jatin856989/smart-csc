@@ -10,10 +10,18 @@ async function captureElementPng(node: HTMLElement, pixelRatio = 3): Promise<str
   if (typeof document !== "undefined" && document.fonts?.ready) {
     await document.fonts.ready;
   }
+  const width = node.offsetWidth || 428;
+  const height = node.offsetHeight || 270;
   return toPng(node, {
+    width,
+    height,
     pixelRatio,
     cacheBust: true,
     backgroundColor: "#ffffff",
+    style: {
+      transform: "none",
+      margin: "0",
+    },
   });
 }
 
@@ -71,7 +79,7 @@ export async function downloadCardsAsA4Pdf(
 export async function printCards(
   frontNode: HTMLElement,
   backNode: HTMLElement,
-  title = "SmartCSC Card Print"
+  title = "SevaCraft Card Print"
 ): Promise<void> {
   const [frontPng, backPng] = await Promise.all([
     captureElementPng(frontNode, 3),

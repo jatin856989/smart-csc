@@ -84,7 +84,7 @@ export default function PvcSheetPage() {
       }
     });
 
-    pdf.save(`SmartCSC_PVC_Sheet_${filledPairs.length}_Cards.pdf`);
+    pdf.save(`SevaCraft_PVC_Sheet_${filledPairs.length}_Cards.pdf`);
   };
 
   const printSheet = () => {

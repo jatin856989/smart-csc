@@ -6,6 +6,7 @@ import { IdCard, Upload, RotateCcw } from "lucide-react";
 import { AadhaarCardData } from "@/lib/types";
 import { QrCodeImg } from "@/components/QrCodeImg";
 import { CardActionToolbar } from "@/components/CardActionToolbar";
+import { CardPairGrid, ResponsiveCardFrame } from "@/components/ResponsiveCardFrame";
 import { PhotoCropModal } from "@/components/PhotoCropModal";
 import { getCardById, saveCardRecord } from "@/lib/storage";
 
@@ -90,7 +91,7 @@ function AadhaarStudioInner() {
       </div>
 
       {/* Live Preview */}
-      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 space-y-4">
+      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
           <div className="text-sm font-bold text-slate-900 dark:text-white">
             Live Preview (CR80 · 85.6 × 54 mm)
@@ -111,15 +112,13 @@ function AadhaarStudioInner() {
           />
         </div>
 
-        <div className="flex flex-col xl:flex-row items-center justify-center gap-5 overflow-x-auto py-1">
+        <CardPairGrid>
           {/* FRONT */}
-          <div className="shrink-0">
-            <div className="text-[11px] font-semibold text-slate-500 mb-1.5 text-center">Front Side</div>
-            <div
-              ref={frontRef}
-              style={{ width: 428, height: 270 }}
-              className="rounded-[10px] border border-slate-300 bg-white shadow-md overflow-hidden flex flex-col justify-between text-slate-900 select-none"
-            >
+          <ResponsiveCardFrame
+            label="Front Side (85.6 × 54 mm)"
+            cardRef={frontRef}
+            className="rounded-[10px] border border-slate-300 bg-white shadow-md overflow-hidden flex flex-col justify-between text-slate-900 select-none"
+          >
               {/* Tricolor Header */}
               <div>
                 <div className="px-4 pt-2 pb-1 flex items-center justify-between">
@@ -189,17 +188,14 @@ function AadhaarStudioInner() {
                   मेरा <span className="text-[#dc2626]">आधार</span>, मेरी पहचान
                 </div>
               </div>
-            </div>
-          </div>
+          </ResponsiveCardFrame>
 
           {/* BACK */}
-          <div className="shrink-0">
-            <div className="text-[11px] font-semibold text-slate-500 mb-1.5 text-center">Back Side</div>
-            <div
-              ref={backRef}
-              style={{ width: 428, height: 270 }}
-              className="rounded-[10px] border border-slate-300 bg-white shadow-md overflow-hidden flex flex-col justify-between text-slate-900 select-none"
-            >
+          <ResponsiveCardFrame
+            label="Back Side (85.6 × 54 mm)"
+            cardRef={backRef}
+            className="rounded-[10px] border border-slate-300 bg-white shadow-md overflow-hidden flex flex-col justify-between text-slate-900 select-none"
+          >
               <div>
                 <div className="px-4 pt-2 pb-1 flex items-center justify-between">
                   <div className="text-[9.5px] font-bold text-slate-700">
@@ -247,9 +243,8 @@ function AadhaarStudioInner() {
                   <span>🌐 www.uidai.gov.in</span>
                 </div>
               </div>
-            </div>
-          </div>
-        </div>
+          </ResponsiveCardFrame>
+        </CardPairGrid>
       </div>
 
       {/* Form */}
