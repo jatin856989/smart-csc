@@ -1,0 +1,24 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: smart-csc-web
+    restart: unless-stopped
+    ports:
+      - "0.0.0.0:4700:3000"
+    environment:
+      - NODE_ENV=production
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    networks:
+      - smart-csc-net
+
+networks:
+  smart-csc-net:
+    driver: bridge
