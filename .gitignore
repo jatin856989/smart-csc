@@ -1,6 +1,8 @@
 node_modules/
 .next/
 out/
+data/
+tsconfig.tsbuildinfo
 .env*.local
 *.log
 Agri_Farmer_Card_*.pdf

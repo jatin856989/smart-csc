@@ -20,10 +20,32 @@ export function CardActionToolbar({
   const safePrefix =
     filePrefix.replace(/[^a-zA-Z0-9_-]+/g, "_").replace(/^_+|_+$/g, "") || "SevaCraft_Card";
 
-  const runAction = async (key: string, fn: () => Promise<void>) => {
+  const trackUsage = (action: "print" | "pdf" | "png_front" | "png_back") => {
+    try {
+      const slug =
+        typeof window !== "undefined"
+          ? window.location.pathname.replace(/^\/tools\//, "").split("/")[0] || "card-studio"
+          : "card-studio";
+      fetch("/api/track", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          serviceId: slug,
+          serviceName: slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
+          action,
+          detail: safePrefix,
+        }),
+      }).catch(() => {});
+    } catch {
+      // ignore tracking errors
+    }
+  };
+
+  const runAction = async (key: "print" | "pdf" | "png_front" | "png_back", fn: () => Promise<void>) => {
     try {
       setBusy(key);
       await fn();
+      trackUsage(key);
     } catch (err) {
       console.error(err);
       alert("Export failed. Please try again.");
@@ -68,14 +90,14 @@ export function CardActionToolbar({
         type="button"
         disabled={!!busy}
         onClick={() =>
-          runAction("front", async () => {
+          runAction("png_front", async () => {
             if (!frontRef.current) return;
             await downloadNodeAsPng(frontRef.current, `${safePrefix}_Front.png`);
           })
         }
         className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700/80 disabled:opacity-60 transition cursor-pointer"
       >
-        {busy === "front" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ImageIcon className="w-3.5 h-3.5" />}
+        {busy === "png_front" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ImageIcon className="w-3.5 h-3.5" />}
         Front PNG
       </button>
 
@@ -83,14 +105,14 @@ export function CardActionToolbar({
         type="button"
         disabled={!!busy}
         onClick={() =>
-          runAction("back", async () => {
+          runAction("png_back", async () => {
             if (!backRef.current) return;
             await downloadNodeAsPng(backRef.current, `${safePrefix}_Back.png`);
           })
         }
         className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700/80 disabled:opacity-60 transition cursor-pointer"
       >
-        {busy === "back" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ImageIcon className="w-3.5 h-3.5" />}
+        {busy === "png_back" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ImageIcon className="w-3.5 h-3.5" />}
         Back PNG
       </button>
     </div>

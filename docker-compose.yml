@@ -9,6 +9,9 @@ services:
       - "0.0.0.0:4700:3000"
     environment:
       - NODE_ENV=production
+      - DATA_DIR=/app/data
+    volumes:
+      - smart-csc-data:/app/data
     mem_limit: 512m
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/"]
@@ -18,6 +21,9 @@ services:
       start_period: 15s
     networks:
       - smart-csc-net
+
+volumes:
+  smart-csc-data:
 
 networks:
   smart-csc-net:
