@@ -9,6 +9,7 @@ interface FarmerCardPreviewProps {
   data: FarmerCardData;
   frontRef: React.RefObject<HTMLDivElement | null>;
   backRef: React.RefObject<HTMLDivElement | null>;
+  onPhotoClick?: () => void;
 }
 
 function formatAadhaarDisplay(raw: string, mask: boolean): string {
@@ -84,7 +85,7 @@ function PhotoPlaceholder() {
   );
 }
 
-export function FarmerCardPreview({ data, frontRef, backRef }: FarmerCardPreviewProps) {
+export function FarmerCardPreview({ data, frontRef, backRef, onPhotoClick }: FarmerCardPreviewProps) {
   const aadhaarDisplay = formatAadhaarDisplay(data.aadhaar, data.maskAadhaar);
   const qrPayload = JSON.stringify({
     farmerId: data.farmerId,
@@ -137,7 +138,11 @@ export function FarmerCardPreview({ data, frontRef, backRef }: FarmerCardPreview
               </div>
 
               {/* Photo */}
-              <div className="w-[82px] h-[104px] border border-slate-400 bg-white overflow-hidden shrink-0 shadow-xs">
+              <div
+                onClick={onPhotoClick}
+                title="Click to upload farmer photo"
+                className="w-[82px] h-[104px] border border-slate-400 bg-white overflow-hidden shrink-0 shadow-xs cursor-pointer"
+              >
                 {data.photoDataUrl ? (
                   <img
                     src={data.photoDataUrl}
@@ -352,7 +357,11 @@ export function FarmerCardPreview({ data, frontRef, backRef }: FarmerCardPreview
           {/* Body */}
           <div className="px-4 pt-1 flex items-start gap-3 flex-1">
             {/* Photo */}
-            <div className="w-[82px] h-[98px] rounded-md border border-slate-200 bg-white overflow-hidden shadow-xs shrink-0">
+            <div
+              onClick={onPhotoClick}
+              title="Click to upload farmer photo"
+              className="w-[82px] h-[98px] rounded-md border border-slate-200 bg-white overflow-hidden shadow-xs shrink-0 cursor-pointer"
+            >
               {data.photoDataUrl ? (
                 <img src={data.photoDataUrl} alt="Farmer" className="w-full h-full object-cover" />
               ) : (

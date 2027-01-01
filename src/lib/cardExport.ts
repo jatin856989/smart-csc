@@ -12,7 +12,7 @@ async function captureElementPng(node: HTMLElement, pixelRatio = 3): Promise<str
   }
   const width = node.offsetWidth || 428;
   const height = node.offsetHeight || 270;
-  return toPng(node, {
+  const baseOptions = {
     width,
     height,
     pixelRatio,
@@ -22,7 +22,13 @@ async function captureElementPng(node: HTMLElement, pixelRatio = 3): Promise<str
       transform: "none",
       margin: "0",
     },
-  });
+  };
+  try {
+    return await toPng(node, baseOptions);
+  } catch {
+    // Fallback if cross-origin stylesheet font rules throw SecurityError
+    return await toPng(node, { ...baseOptions, skipFonts: true });
+  }
 }
 
 export async function downloadNodeAsPng(node: HTMLElement, filename: string): Promise<void> {

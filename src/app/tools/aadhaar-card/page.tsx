@@ -40,6 +40,7 @@ function AadhaarStudioInner() {
   const [rawPhoto, setRawPhoto] = useState<string | null>(null);
   const frontRef = useRef<HTMLDivElement | null>(null);
   const backRef = useRef<HTMLDivElement | null>(null);
+  const photoInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     const loadId = searchParams.get("load");
@@ -72,6 +73,13 @@ function AadhaarStudioInner() {
 
   return (
     <div className="space-y-6">
+      <input
+        ref={photoInputRef}
+        type="file"
+        accept="image/png,image/jpeg,image/webp,image/*"
+        onChange={handlePhoto}
+        className="sr-only"
+      />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-orange-100 text-orange-700 dark:bg-orange-950 dark:text-orange-300">
@@ -251,10 +259,13 @@ function AadhaarStudioInner() {
       <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-bold text-slate-900 dark:text-white">Enter Card Details</h3>
-          <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-semibold cursor-pointer">
+          <button
+            type="button"
+            onClick={() => photoInputRef.current?.click()}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-semibold cursor-pointer"
+          >
             <Upload className="w-3.5 h-3.5" /> Upload &amp; Crop Photo
-            <input type="file" accept="image/*" onChange={handlePhoto} className="hidden" />
-          </label>
+          </button>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">

@@ -84,11 +84,14 @@ function FarmerIdStudioInner() {
   const searchParams = useSearchParams();
   const [data, setData] = useState<FarmerCardData>(SAMPLE_AGRISTACK);
   const [rawPhotoForCrop, setRawPhotoForCrop] = useState<string | null>(null);
-  const [pdfStatus, setPdfStatus] = useState<string | null>(null);
+  const [pdfStatus, setPdfStatus] = useState<{ text: string; warnMissingId?: boolean } | null>(null);
   const [pdfLoading, setPdfLoading] = useState(false);
 
   const frontRef = useRef<HTMLDivElement | null>(null);
   const backRef = useRef<HTMLDivElement | null>(null);
+  const photoInputRef = useRef<HTMLInputElement | null>(null);
+  const pdfInputRef = useRef<HTMLInputElement | null>(null);
+  const farmerIdInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     const loadId = searchParams.get("load");
@@ -128,20 +131,40 @@ function FarmerIdStudioInner() {
     setPdfStatus(null);
     try {
       const parsed = await parseFarmerPdfSlip(file);
-      const count = Object.keys(parsed).length;
-      if (count === 0) {
-        setPdfStatus("Could not detect text fields (this PDF may be a scanned image). Please fill manually.");
+      if (parsed.fieldsExtracted === 0) {
+        setPdfStatus({
+          text: "Could not detect text fields (this PDF may be a scanned image). Please fill manually.",
+        });
       } else {
         setData((prev) => ({
           ...prev,
-          ...parsed,
-          landRecords: parsed.landRecords?.length ? parsed.landRecords : prev.landRecords,
+          ...parsed.data,
+          // If the slip didn't contain a Farmer ID, clear sample ID so user enters the real one
+          farmerId: parsed.missingFarmerId ? "" : (parsed.data.farmerId ?? prev.farmerId),
+          photoDataUrl: parsed.data.photoDataUrl ?? prev.photoDataUrl,
+          landRecords: parsed.data.landRecords?.length ? parsed.data.landRecords : prev.landRecords,
         }));
-        setPdfStatus(`Auto-filled ${count} fields from "${file.name}". Review and upload photo if needed.`);
+        const parts = [`Extracted ${parsed.fieldsExtracted} fields`];
+        if (parsed.landCount > 0) parts.push(`${parsed.landCount} land record(s)`);
+        if (parsed.extractedPhoto) parts.push("farmer photo");
+        const suffix = parsed.missingFarmerId
+          ? " — Farmer ID was not in the slip, please enter Farmer ID manually below."
+          : parsed.extractedPhoto
+            ? " — Ready to preview & download!"
+            : " — Upload farmer photo if needed, then download!";
+        setPdfStatus({
+          text: `${parts.join(" + ")} from "${file.name}"${suffix}`,
+          warnMissingId: parsed.missingFarmerId,
+        });
+        if (parsed.missingFarmerId) {
+          setTimeout(() => farmerIdInputRef.current?.focus(), 150);
+        }
       }
     } catch (err) {
       console.error(err);
-      setPdfStatus("Failed to read PDF file. Make sure it is not password-protected.");
+      setPdfStatus({
+        text: "Failed to read PDF file. Make sure it is a valid, unencrypted Farmer Registration / AgriStack PDF.",
+      });
     } finally {
       setPdfLoading(false);
       e.target.value = "";
@@ -188,6 +211,22 @@ function FarmerIdStudioInner() {
 
   return (
     <div className="space-y-6">
+      {/* Reliable hidden file inputs triggered via refs */}
+      <input
+        ref={photoInputRef}
+        type="file"
+        accept="image/png,image/jpeg,image/webp,image/*"
+        onChange={handlePhotoFile}
+        className="sr-only"
+      />
+      <input
+        ref={pdfInputRef}
+        type="file"
+        accept="application/pdf,.pdf"
+        onChange={handlePdfUpload}
+        className="sr-only"
+      />
+
       {/* Page Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
@@ -205,17 +244,31 @@ function FarmerIdStudioInner() {
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
+            onClick={() => pdfInputRef.current?.click()}
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm cursor-pointer"
+          >
+            <FileText className="w-3.5 h-3.5" /> Upload PDF Slip
+          </button>
+          <button
+            type="button"
+            onClick={() => photoInputRef.current?.click()}
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white shadow-sm cursor-pointer"
+          >
+            <Upload className="w-3.5 h-3.5" /> Upload Photo
+          </button>
+          <button
+            type="button"
             onClick={() => setData(SAMPLE_AGRISTACK)}
             className="px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
           >
-            Load Haryana Sample
+            Haryana Sample
           </button>
           <button
             type="button"
             onClick={() => setData(SAMPLE_MERAKISAN)}
             className="px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
           >
-            Load Bihar Sample
+            Bihar Sample
           </button>
           <button
             type="button"
@@ -291,7 +344,11 @@ function FarmerIdStudioInner() {
         </button>
 
         {/* PDF Slip Auto-Extract */}
-        <label className="flex flex-col justify-center rounded-2xl p-4 border-2 border-dashed border-emerald-400/70 dark:border-emerald-700 bg-emerald-50/40 dark:bg-emerald-950/20 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition cursor-pointer">
+        <button
+          type="button"
+          onClick={() => pdfInputRef.current?.click()}
+          className="text-left flex flex-col justify-center rounded-2xl p-4 border-2 border-dashed border-emerald-400/70 dark:border-emerald-700 bg-emerald-50/40 dark:bg-emerald-950/20 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition cursor-pointer"
+        >
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
               {pdfLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileText className="w-4 h-4" />}
@@ -301,17 +358,22 @@ function FarmerIdStudioInner() {
                 <Sparkles className="w-3 h-3" /> Auto-Fill from Farmer PDF Slip
               </div>
               <p className="text-[11px] text-emerald-700/80 dark:text-emerald-400/80 truncate">
-                Upload AgriStack PDF to extract details locally
+                Supports Farmer Registration Form &amp; AgriStack PDF (auto-extracts photo + land)
               </p>
             </div>
           </div>
-          <input type="file" accept="application/pdf" onChange={handlePdfUpload} className="hidden" />
-        </label>
+        </button>
       </div>
 
       {pdfStatus && (
-        <div className="rounded-xl px-4 py-2.5 text-xs font-medium bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200">
-          {pdfStatus}
+        <div
+          className={`rounded-xl px-4 py-2.5 text-xs font-medium border ${
+            pdfStatus.warnMissingId
+              ? "bg-amber-50 dark:bg-amber-950/50 border-amber-300 dark:border-amber-800 text-amber-900 dark:text-amber-200"
+              : "bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200"
+          }`}
+        >
+          {pdfStatus.text}
         </div>
       )}
 
@@ -334,7 +396,12 @@ function FarmerIdStudioInner() {
           />
         </div>
 
-        <FarmerCardPreview data={data} frontRef={frontRef} backRef={backRef} />
+        <FarmerCardPreview
+          data={data}
+          frontRef={frontRef}
+          backRef={backRef}
+          onPhotoClick={() => photoInputRef.current?.click()}
+        />
       </div>
 
       {/* FORM INPUTS */}
@@ -351,10 +418,15 @@ function FarmerIdStudioInner() {
                 Farmer ID *
               </label>
               <input
+                ref={farmerIdInputRef}
                 value={data.farmerId}
                 onChange={(e) => updateField("farmerId", e.target.value)}
                 placeholder="1409 5645 929"
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs focus:outline-none focus:border-emerald-500"
+                className={`w-full px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-950 text-xs focus:outline-none focus:border-emerald-500 ${
+                  pdfStatus?.warnMissingId && !data.farmerId
+                    ? "border-amber-500 ring-2 ring-amber-400/40"
+                    : "border-slate-200 dark:border-slate-700"
+                }`}
               />
             </div>
 
@@ -591,11 +663,14 @@ function FarmerIdStudioInner() {
             </div>
 
             <div className="flex items-center gap-2">
-              <label className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer shadow-sm transition">
+              <button
+                type="button"
+                onClick={() => photoInputRef.current?.click()}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer shadow-sm transition"
+              >
                 <Upload className="w-3.5 h-3.5" />
                 Upload &amp; Crop Photo
-                <input type="file" accept="image/*" onChange={handlePhotoFile} className="hidden" />
-              </label>
+              </button>
               {data.photoDataUrl && (
                 <button
                   type="button"
@@ -737,6 +812,24 @@ function FarmerIdStudioInner() {
             </tbody>
           </table>
         </div>
+      </div>
+
+      {/* Bottom Download & Print Bar */}
+      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-emerald-200/80 dark:border-emerald-900/60 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+            Ready to Download or Print?
+          </h3>
+          <p className="text-[11px] text-slate-500 dark:text-slate-400">
+            Export exact CR80 (85.6 × 54 mm) Front &amp; Back PDF, PNG images, or print directly.
+          </p>
+        </div>
+        <CardActionToolbar
+          frontRef={frontRef}
+          backRef={backRef}
+          filePrefix={`Farmer_ID_${data.nameEng || data.farmerId}`}
+          onSaveToHistory={handleSave}
+        />
       </div>
 
       {rawPhotoForCrop && (
