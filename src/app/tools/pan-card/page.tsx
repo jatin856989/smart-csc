@@ -1,14 +1,12 @@
 "use client";
 
-import React, { Suspense, useEffect, useRef, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import React, { useEffect, useRef, useState } from "react";
 import { CreditCard, Upload, RotateCcw, PenTool, Camera, Trash2, Check, X } from "lucide-react";
 import { PanCardData } from "@/lib/types";
 import { QrCodeImg } from "@/components/QrCodeImg";
 import { CardActionToolbar } from "@/components/CardActionToolbar";
 import { CardPairGrid, ResponsiveCardFrame } from "@/components/ResponsiveCardFrame";
 import { PhotoCropModal } from "@/components/PhotoCropModal";
-import { getCardById, saveCardRecord } from "@/lib/storage";
 
 const DEFAULT_PAN: PanCardData = {
   cardType: "NSDL",
@@ -149,8 +147,7 @@ function SignatureDrawModal({
   );
 }
 
-function PanStudioInner() {
-  const searchParams = useSearchParams();
+export default function PanCardPage() {
   const [data, setData] = useState<PanCardData>(DEFAULT_PAN);
   const [cropTarget, setCropTarget] = useState<{
     src: string;
@@ -162,14 +159,6 @@ function PanStudioInner() {
   const backRef = useRef<HTMLDivElement | null>(null);
   const photoInputRef = useRef<HTMLInputElement | null>(null);
   const signInputRef = useRef<HTMLInputElement | null>(null);
-
-  useEffect(() => {
-    const loadId = searchParams.get("load");
-    if (loadId) {
-      const rec = getCardById(loadId);
-      if (rec && rec.category === "pan") setData(rec.data as PanCardData);
-    }
-  }, [searchParams]);
 
   const setField = <K extends keyof PanCardData>(k: K, v: PanCardData[K]) =>
     setData((p) => ({ ...p, [k]: v }));
@@ -257,15 +246,6 @@ function PanStudioInner() {
             frontRef={frontRef}
             backRef={backRef}
             filePrefix={`PAN_${data.panNumber}`}
-            onSaveToHistory={() =>
-              saveCardRecord({
-                category: "pan",
-                title: data.name || "PAN Card",
-                subtitle: `${data.cardType} · DOB ${data.dob}`,
-                identifier: data.panNumber.toUpperCase(),
-                data,
-              })
-            }
           />
         </div>
 
@@ -570,13 +550,5 @@ function PanStudioInner() {
         />
       )}
     </div>
-  );
-}
-
-export default function PanCardPage() {
-  return (
-    <Suspense fallback={<div className="p-8 text-xs text-slate-400">Loading PAN Studio...</div>}>
-      <PanStudioInner />
-    </Suspense>
   );
 }

@@ -1,14 +1,12 @@
 "use client";
 
-import React, { Suspense, useEffect, useRef, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import React, { useRef, useState } from "react";
 import { Briefcase, Upload, RotateCcw } from "lucide-react";
 import { EshramCardData } from "@/lib/types";
 import { QrCodeImg } from "@/components/QrCodeImg";
 import { CardActionToolbar } from "@/components/CardActionToolbar";
 import { CardPairGrid, ResponsiveCardFrame } from "@/components/ResponsiveCardFrame";
 import { PhotoCropModal } from "@/components/PhotoCropModal";
-import { getCardById, saveCardRecord } from "@/lib/storage";
 
 const DEFAULT_ESHRAM: EshramCardData = {
   uanNumber: "1014 8293 5510",
@@ -23,21 +21,12 @@ const DEFAULT_ESHRAM: EshramCardData = {
   photoDataUrl: null,
 };
 
-function EshramStudioInner() {
-  const searchParams = useSearchParams();
+export default function EshramCardPage() {
   const [data, setData] = useState<EshramCardData>(DEFAULT_ESHRAM);
   const [rawPhoto, setRawPhoto] = useState<string | null>(null);
   const frontRef = useRef<HTMLDivElement | null>(null);
   const backRef = useRef<HTMLDivElement | null>(null);
   const photoInputRef = useRef<HTMLInputElement | null>(null);
-
-  useEffect(() => {
-    const loadId = searchParams.get("load");
-    if (loadId) {
-      const rec = getCardById(loadId);
-      if (rec && rec.category === "eshram") setData(rec.data as EshramCardData);
-    }
-  }, [searchParams]);
 
   const setField = <K extends keyof EshramCardData>(k: K, v: EshramCardData[K]) =>
     setData((p) => ({ ...p, [k]: v }));
@@ -95,15 +84,6 @@ function EshramStudioInner() {
             frontRef={frontRef}
             backRef={backRef}
             filePrefix={`eShram_${data.name}`}
-            onSaveToHistory={() =>
-              saveCardRecord({
-                category: "eshram",
-                title: data.name || "e-Shram Card",
-                subtitle: data.occupation,
-                identifier: data.uanNumber,
-                data,
-              })
-            }
           />
         </div>
 
@@ -316,13 +296,5 @@ function EshramStudioInner() {
         />
       )}
     </div>
-  );
-}
-
-export default function EshramCardPage() {
-  return (
-    <Suspense fallback={<div className="p-8 text-xs text-slate-400">Loading e-Shram Studio...</div>}>
-      <EshramStudioInner />
-    </Suspense>
   );
 }

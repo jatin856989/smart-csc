@@ -1,14 +1,12 @@
 "use client";
 
-import React, { Suspense, useEffect, useRef, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import React, { useRef, useState } from "react";
 import { Vote, Upload, RotateCcw } from "lucide-react";
 import { VoterCardData } from "@/lib/types";
 import { QrCodeImg } from "@/components/QrCodeImg";
 import { CardActionToolbar } from "@/components/CardActionToolbar";
 import { CardPairGrid, ResponsiveCardFrame } from "@/components/ResponsiveCardFrame";
 import { PhotoCropModal } from "@/components/PhotoCropModal";
-import { getCardById, saveCardRecord } from "@/lib/storage";
 
 const DEFAULT_VOTER: VoterCardData = {
   epicNumber: "HRN2847193",
@@ -28,21 +26,12 @@ const DEFAULT_VOTER: VoterCardData = {
   photoDataUrl: null,
 };
 
-function VoterStudioInner() {
-  const searchParams = useSearchParams();
+export default function VoterCardPage() {
   const [data, setData] = useState<VoterCardData>(DEFAULT_VOTER);
   const [rawPhoto, setRawPhoto] = useState<string | null>(null);
   const frontRef = useRef<HTMLDivElement | null>(null);
   const backRef = useRef<HTMLDivElement | null>(null);
   const photoInputRef = useRef<HTMLInputElement | null>(null);
-
-  useEffect(() => {
-    const loadId = searchParams.get("load");
-    if (loadId) {
-      const rec = getCardById(loadId);
-      if (rec && rec.category === "voter") setData(rec.data as VoterCardData);
-    }
-  }, [searchParams]);
 
   const setField = <K extends keyof VoterCardData>(k: K, v: VoterCardData[K]) =>
     setData((p) => ({ ...p, [k]: v }));
@@ -100,15 +89,6 @@ function VoterStudioInner() {
             frontRef={frontRef}
             backRef={backRef}
             filePrefix={`Voter_${data.epicNumber}`}
-            onSaveToHistory={() =>
-              saveCardRecord({
-                category: "voter",
-                title: data.nameEng || "Voter Card",
-                subtitle: data.assemblyEng,
-                identifier: data.epicNumber.toUpperCase(),
-                data,
-              })
-            }
           />
         </div>
 
@@ -352,13 +332,5 @@ function VoterStudioInner() {
         />
       )}
     </div>
-  );
-}
-
-export default function VoterCardPage() {
-  return (
-    <Suspense fallback={<div className="p-8 text-xs text-slate-400">Loading Voter Studio...</div>}>
-      <VoterStudioInner />
-    </Suspense>
   );
 }

@@ -1,7 +1,6 @@
 "use client";
 
-import React, { Suspense, useEffect, useRef, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import React, { useRef, useState } from "react";
 import {
   Sprout,
   Upload,
@@ -18,7 +17,6 @@ import { FarmerCardData, FarmerTemplateId, LandRecord } from "@/lib/types";
 import { FarmerCardPreview } from "@/components/cards/FarmerCardPreview";
 import { CardActionToolbar } from "@/components/CardActionToolbar";
 import { PhotoCropModal } from "@/components/PhotoCropModal";
-import { getCardById, saveCardRecord } from "@/lib/storage";
 import { parseFarmerPdfSlip } from "@/lib/pdfFarmerParser";
 
 const SAMPLE_AGRISTACK: FarmerCardData = {
@@ -80,8 +78,7 @@ const INDIAN_STATES = [
   "Himachal Pradesh", "Kerala", "Jammu & Kashmir", "Delhi",
 ];
 
-function FarmerIdStudioInner() {
-  const searchParams = useSearchParams();
+export default function FarmerIdPage() {
   const [data, setData] = useState<FarmerCardData>(SAMPLE_AGRISTACK);
   const [rawPhotoForCrop, setRawPhotoForCrop] = useState<string | null>(null);
   const [pdfStatus, setPdfStatus] = useState<{ text: string; warnMissingId?: boolean } | null>(null);
@@ -92,16 +89,6 @@ function FarmerIdStudioInner() {
   const photoInputRef = useRef<HTMLInputElement | null>(null);
   const pdfInputRef = useRef<HTMLInputElement | null>(null);
   const farmerIdInputRef = useRef<HTMLInputElement | null>(null);
-
-  useEffect(() => {
-    const loadId = searchParams.get("load");
-    if (loadId) {
-      const rec = getCardById(loadId);
-      if (rec && rec.category === "farmer") {
-        setData(rec.data as FarmerCardData);
-      }
-    }
-  }, [searchParams]);
 
   const updateField = <K extends keyof FarmerCardData>(key: K, value: FarmerCardData[K]) => {
     setData((prev) => ({ ...prev, [key]: value }));
@@ -197,16 +184,6 @@ function FarmerIdStudioInner() {
       "landRecords",
       data.landRecords.filter((row) => row.id !== id)
     );
-  };
-
-  const handleSave = () => {
-    saveCardRecord({
-      category: "farmer",
-      title: data.nameEng || "Untitled Farmer",
-      subtitle: `${data.stateName} · ${data.template === "agristack" ? "AgriStack" : "Mera Kisan"}`,
-      identifier: data.farmerId || "No ID",
-      data,
-    });
   };
 
   return (
@@ -392,7 +369,6 @@ function FarmerIdStudioInner() {
             frontRef={frontRef}
             backRef={backRef}
             filePrefix={`Farmer_ID_${data.nameEng || data.farmerId}`}
-            onSaveToHistory={handleSave}
           />
         </div>
 
@@ -828,7 +804,6 @@ function FarmerIdStudioInner() {
           frontRef={frontRef}
           backRef={backRef}
           filePrefix={`Farmer_ID_${data.nameEng || data.farmerId}`}
-          onSaveToHistory={handleSave}
         />
       </div>
 
@@ -845,13 +820,5 @@ function FarmerIdStudioInner() {
         />
       )}
     </div>
-  );
-}
-
-export default function FarmerIdPage() {
-  return (
-    <Suspense fallback={<div className="p-8 text-xs text-slate-400">Loading Farmer ID Studio...</div>}>
-      <FarmerIdStudioInner />
-    </Suspense>
   );
 }

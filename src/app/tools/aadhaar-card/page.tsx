@@ -1,14 +1,12 @@
 "use client";
 
-import React, { Suspense, useEffect, useRef, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import React, { useRef, useState } from "react";
 import { IdCard, Upload, RotateCcw } from "lucide-react";
 import { AadhaarCardData } from "@/lib/types";
 import { QrCodeImg } from "@/components/QrCodeImg";
 import { CardActionToolbar } from "@/components/CardActionToolbar";
 import { CardPairGrid, ResponsiveCardFrame } from "@/components/ResponsiveCardFrame";
 import { PhotoCropModal } from "@/components/PhotoCropModal";
-import { getCardById, saveCardRecord } from "@/lib/storage";
 
 const DEFAULT_AADHAAR: AadhaarCardData = {
   aadhaarNumber: "5482 9104 3376",
@@ -34,21 +32,12 @@ function formatUid(raw: string, mask: boolean) {
   return raw || "XXXX XXXX XXXX";
 }
 
-function AadhaarStudioInner() {
-  const searchParams = useSearchParams();
+export default function AadhaarCardPage() {
   const [data, setData] = useState<AadhaarCardData>(DEFAULT_AADHAAR);
   const [rawPhoto, setRawPhoto] = useState<string | null>(null);
   const frontRef = useRef<HTMLDivElement | null>(null);
   const backRef = useRef<HTMLDivElement | null>(null);
   const photoInputRef = useRef<HTMLInputElement | null>(null);
-
-  useEffect(() => {
-    const loadId = searchParams.get("load");
-    if (loadId) {
-      const rec = getCardById(loadId);
-      if (rec && rec.category === "aadhaar") setData(rec.data as AadhaarCardData);
-    }
-  }, [searchParams]);
 
   const setField = <K extends keyof AadhaarCardData>(k: K, v: AadhaarCardData[K]) =>
     setData((p) => ({ ...p, [k]: v }));
@@ -108,15 +97,6 @@ function AadhaarStudioInner() {
             frontRef={frontRef}
             backRef={backRef}
             filePrefix={`Aadhaar_${data.nameEng}`}
-            onSaveToHistory={() =>
-              saveCardRecord({
-                category: "aadhaar",
-                title: data.nameEng || "Aadhaar Card",
-                subtitle: `${data.gender} · DOB ${data.dob}`,
-                identifier: uidDisplay,
-                data,
-              })
-            }
           />
         </div>
 
@@ -389,13 +369,5 @@ function AadhaarStudioInner() {
         />
       )}
     </div>
-  );
-}
-
-export default function AadhaarCardPage() {
-  return (
-    <Suspense fallback={<div className="p-8 text-xs text-slate-400">Loading Aadhaar Studio...</div>}>
-      <AadhaarStudioInner />
-    </Suspense>
   );
 }

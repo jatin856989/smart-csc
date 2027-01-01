@@ -1,26 +1,24 @@
 "use client";
 
 import React, { useState } from "react";
-import { Printer, FileDown, Image as ImageIcon, BookmarkCheck, Loader2, Check } from "lucide-react";
+import { Printer, FileDown, Image as ImageIcon, Loader2 } from "lucide-react";
 import { downloadCardsAsA4Pdf, downloadNodeAsPng, printCards } from "@/lib/cardExport";
 
 interface CardActionToolbarProps {
   frontRef: React.RefObject<HTMLDivElement | null>;
   backRef: React.RefObject<HTMLDivElement | null>;
   filePrefix: string;
-  onSaveToHistory?: () => void;
 }
 
 export function CardActionToolbar({
   frontRef,
   backRef,
   filePrefix,
-  onSaveToHistory,
 }: CardActionToolbarProps) {
   const [busy, setBusy] = useState<string | null>(null);
-  const [savedFlash, setSavedFlash] = useState(false);
 
-  const safePrefix = filePrefix.replace(/[^a-zA-Z0-9_-]+/g, "_").replace(/^_+|_+$/g, "") || "SevaCraft_Card";
+  const safePrefix =
+    filePrefix.replace(/[^a-zA-Z0-9_-]+/g, "_").replace(/^_+|_+$/g, "") || "SevaCraft_Card";
 
   const runAction = async (key: string, fn: () => Promise<void>) => {
     try {
@@ -95,21 +93,6 @@ export function CardActionToolbar({
         {busy === "back" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ImageIcon className="w-3.5 h-3.5" />}
         Back PNG
       </button>
-
-      {onSaveToHistory && (
-        <button
-          type="button"
-          onClick={() => {
-            onSaveToHistory();
-            setSavedFlash(true);
-            setTimeout(() => setSavedFlash(false), 1800);
-          }}
-          className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition cursor-pointer"
-        >
-          {savedFlash ? <Check className="w-3.5 h-3.5" /> : <BookmarkCheck className="w-3.5 h-3.5" />}
-          {savedFlash ? "Saved!" : "Save to History"}
-        </button>
-      )}
     </div>
   );
 }

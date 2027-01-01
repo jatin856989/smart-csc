@@ -13,7 +13,6 @@ import {
   Layers,
   Camera,
   SearchCode,
-  History,
   Sparkles,
   Search,
   Sun,
@@ -161,7 +160,6 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
       <div className="flex-1 overflow-y-auto px-3 py-3 space-y-3.5">
         <div className="space-y-0.5">
           <NavLink href="/" label="Dashboard" Icon={LayoutDashboard} />
-          <NavLink href="/history" label="Saved Cards Vault" Icon={History} />
         </div>
 
         <div>
