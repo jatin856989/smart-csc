@@ -145,7 +145,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
               SevaCraft Studio
             </div>
             <div className="text-[10px] font-medium text-emerald-600 dark:text-emerald-400 mt-0.5">
-              Free Card & VLE Suite
+              Digital Card &amp; VLE Suite
             </div>
           </div>
         </Link>
@@ -158,17 +158,17 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
         </button>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
-        <div className="space-y-1">
+      <div className="flex-1 overflow-y-auto px-3 py-3 space-y-3.5">
+        <div className="space-y-0.5">
           <NavLink href="/" label="Dashboard" Icon={LayoutDashboard} />
           <NavLink href="/history" label="Saved Cards Vault" Icon={History} />
         </div>
 
         <div>
-          <div className="px-3 mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-            Manual Card Makers
+          <div className="px-3 mb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+            Card Studios
           </div>
-          <div className="space-y-1">
+          <div className="space-y-0.5">
             {cardTools.map((tool) => (
               <NavLink
                 key={tool.id}
@@ -182,10 +182,10 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
         </div>
 
         <div>
-          <div className="px-3 mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-            Print & Live Utilities
+          <div className="px-3 mb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+            Print &amp; Utilities
           </div>
-          <div className="space-y-1">
+          <div className="space-y-0.5">
             {utilTools.map((tool) => (
               <NavLink
                 key={tool.id}
@@ -199,25 +199,25 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
         </div>
 
         <div>
-          <div className="px-3 mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-            Upcoming Paid Suite
+          <div className="px-3 mb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+            Upcoming Suite
           </div>
-          <div className="space-y-1">
+          <div className="space-y-0.5">
             <NavLink href="/auto-fetch" label="Auto-Fetch KYC Hub" Icon={Sparkles} badge="PHASE 2" />
           </div>
         </div>
       </div>
 
-      <div className="p-3 border-t border-slate-200/80 dark:border-slate-800">
-        <div className="rounded-xl bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/40 dark:to-teal-950/40 border border-emerald-200/70 dark:border-emerald-900/60 p-3">
+      <div className="p-2.5 border-t border-slate-200/80 dark:border-slate-800">
+        <div className="rounded-xl bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/40 dark:to-teal-950/40 border border-emerald-200/70 dark:border-emerald-900/60 p-2.5">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-semibold text-emerald-800 dark:text-emerald-300">
-              100% Free Mode
+              CR80 Print Studio
             </span>
             <span className="inline-flex h-2 w-2 rounded-full bg-emerald-500" />
           </div>
-          <p className="text-[11px] text-emerald-700/80 dark:text-emerald-400/80 mt-1 leading-relaxed">
-            All cards render locally in your browser. Zero server uploads. Exact CR80 85.6×54mm PDF output.
+          <p className="text-[10.5px] text-emerald-700/80 dark:text-emerald-400/80 mt-0.5 leading-snug">
+            300+ DPI card rendering · Exact 85.6×54mm PVC &amp; A4 PDF output.
           </p>
         </div>
       </div>
@@ -225,9 +225,9 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex">
-      {/* Desktop Sidebar */}
-      <aside className="hidden lg:block w-64 shrink-0 bg-white dark:bg-slate-900 border-r border-slate-200/80 dark:border-slate-800 sticky top-0 h-screen no-print">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
+      {/* Desktop Fixed Sidebar (never scrolls with page) */}
+      <aside className="hidden lg:block fixed inset-y-0 left-0 z-40 w-64 bg-white dark:bg-slate-900 border-r border-slate-200/80 dark:border-slate-800 no-print">
         {SidebarContent}
       </aside>
 
@@ -242,7 +242,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
       )}
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="lg:pl-64 flex flex-col min-h-screen min-w-0">
         {/* Top Bar */}
         <header className="sticky top-0 z-30 h-16 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-3 sm:px-4 lg:px-6 flex items-center justify-between gap-2 sm:gap-3 no-print">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">

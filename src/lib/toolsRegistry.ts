@@ -11,7 +11,7 @@ export interface ToolItem {
 }
 
 export const TOOLS_REGISTRY: ToolItem[] = [
-  // Flagship & Manual ID Card Makers (100% Free & Working)
+  // Flagship & ID Card Makers
   {
     id: "farmer-id",
     name: "Farmer ID Card (AgriStack)",
@@ -32,7 +32,7 @@ export const TOOLS_REGISTRY: ToolItem[] = [
       "Create print-ready CR80 Aadhaar front & back PVC cards with bilingual Hindi/English fields, masking toggle & QR code.",
     href: "/tools/aadhaar-card",
     group: "cards",
-    badge: "FREE",
+    badge: "PVC CARD",
     accent: "orange",
     keywords: ["aadhaar", "aadhar", "uidai", "pvc", "manual"],
   },
@@ -44,7 +44,7 @@ export const TOOLS_REGISTRY: ToolItem[] = [
       "Design clean NSDL & UTIITSL style PAN cards with photo + signature upload, QR code & exact PVC print export.",
     href: "/tools/pan-card",
     group: "cards",
-    badge: "FREE",
+    badge: "PVC CARD",
     accent: "sky",
     keywords: ["pan", "nsdl", "uti", "income tax", "signature"],
   },
@@ -56,7 +56,7 @@ export const TOOLS_REGISTRY: ToolItem[] = [
       "Generate bilingual Voter EPIC PVC cards with constituency details, photo crop, QR code & instant A4 PDF export.",
     href: "/tools/voter-card",
     group: "cards",
-    badge: "FREE",
+    badge: "PVC CARD",
     accent: "indigo",
     keywords: ["voter", "epic", "election", "eci", "constituency"],
   },
@@ -68,12 +68,12 @@ export const TOOLS_REGISTRY: ToolItem[] = [
       "Create e-Shram Universal Account Number (UAN) cards with occupation, blood group, emergency contact & QR code.",
     href: "/tools/eshram-card",
     group: "cards",
-    badge: "FREE",
+    badge: "PVC CARD",
     accent: "amber",
     keywords: ["eshram", "e-shram", "uan", "labour", "shram"],
   },
 
-  // Free CSC Utilities
+  // Print & Lookup Utilities
   {
     id: "pvc-sheet",
     name: "PVC Multi-Card Sheet Printer",
@@ -103,7 +103,7 @@ export const TOOLS_REGISTRY: ToolItem[] = [
     name: "IFSC, Pincode & Post Office Finder",
     shortName: "Live Lookups",
     description:
-      "Instant live lookup for any Indian Bank IFSC code, PIN code, or Post Office branch via official free APIs.",
+      "Instant live lookup for any Indian Bank IFSC code, PIN code, or Post Office branch.",
     href: "/tools/lookups",
     group: "utilities",
     badge: "LIVE API",

@@ -33,7 +33,7 @@ export default function AutoFetchPhase2Page() {
           href="/tools/farmer-id"
           className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm"
         >
-          <ArrowLeft className="w-3.5 h-3.5" /> Use Free Manual Studios Now
+          <ArrowLeft className="w-3.5 h-3.5" /> Open Card Studios
         </Link>
       </div>
 

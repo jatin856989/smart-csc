@@ -234,7 +234,7 @@ function FarmerIdStudioInner() {
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
               <Sprout className="w-3 h-3" /> FLAGSHIP STUDIO
             </span>
-            <span className="text-xs text-slate-400">100% Free · Client-Side CR80 PVC</span>
+            <span className="text-xs text-slate-400">CR80 PVC · 85.6 × 54 mm</span>
           </div>
           <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-1">
             Farmer ID Card Studio (AgriStack &amp; Mera Kisan)

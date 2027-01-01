@@ -94,13 +94,13 @@ export default function LiveLookupsPage() {
     <div className="space-y-6">
       <div>
         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-teal-100 text-teal-700 dark:bg-teal-950 dark:text-teal-300">
-          <SearchCode className="w-3 h-3" /> LIVE FREE APIs
+          <SearchCode className="w-3 h-3" /> LIVE LOOKUP
         </span>
         <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-1">
           IFSC, Pincode &amp; Post Office Finder
         </h1>
         <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-          Real-time official public lookups with zero API cost.
+          Real-time official Indian bank &amp; postal directory lookups.
         </p>
       </div>
 
