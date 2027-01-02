@@ -41,6 +41,7 @@ export interface PanCardData {
   name: string;
   fatherName: string;
   dob: string;
+  gender: "Male" | "Female" | "Transgender";
   photoDataUrl: string | null;
   signatureDataUrl: string | null;
 }

@@ -150,3 +150,77 @@ export async function printCards(
   `);
   printWin.document.close();
 }
+
+export async function downloadA4SheetAsPdf(
+  sheetNode: HTMLElement,
+  filename: string
+): Promise<void> {
+  const sheetPng = await captureElementPng(sheetNode, 2.5);
+  const pdf = new jsPDF({
+    orientation: "portrait",
+    unit: "mm",
+    format: "a4",
+  });
+  // Fit neatly inside A4 (210 x 297 mm) with 6mm margin
+  const margin = 6;
+  const maxW = 210 - margin * 2;
+  const maxH = 297 - margin * 2;
+  const w = sheetNode.offsetWidth || 794;
+  const h = sheetNode.offsetHeight || 1123;
+  const ratio = Math.min(maxW / w, maxH / h);
+  const drawW = w * ratio;
+  const drawH = h * ratio;
+  const x = (210 - drawW) / 2;
+  const y = margin;
+  pdf.addImage(sheetPng, "PNG", x, y, drawW, drawH, undefined, "FAST");
+  pdf.save(filename.endsWith(".pdf") ? filename : `${filename}.pdf`);
+}
+
+export async function printA4Sheet(
+  sheetNode: HTMLElement,
+  title = "SevaCraft e-PAN Print"
+): Promise<void> {
+  const sheetPng = await captureElementPng(sheetNode, 2.5);
+  const printWin = window.open("", "_blank", "width=900,height=1000");
+  if (!printWin) {
+    alert("Please allow pop-ups in your browser to print the sheet.");
+    return;
+  }
+  printWin.document.write(`
+    <!DOCTYPE html>
+    <html>
+      <head>
+        <title>${title}</title>
+        <style>
+          @page { size: A4 portrait; margin: 6mm; }
+          * { box-sizing: border-box; margin: 0; padding: 0; }
+          body {
+            background: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+          }
+          img {
+            width: 198mm;
+            height: auto;
+            display: block;
+          }
+        </style>
+      </head>
+      <body>
+        <img src="${sheetPng}" alt="e-PAN Sheet" />
+        <script>
+          window.onload = function() {
+            setTimeout(function() {
+              window.focus();
+              window.print();
+            }, 250);
+          };
+        </script>
+      </body>
+    </html>
+  `);
+  printWin.document.close();
+}
