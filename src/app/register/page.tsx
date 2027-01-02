@@ -14,11 +14,16 @@ function RegisterFormInner() {
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [agreedTerms, setAgreedTerms] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!agreedTerms) {
+      setError("Please accept the Terms & Genuine-Use Declaration to continue.");
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
@@ -134,6 +139,23 @@ function RegisterFormInner() {
             />
           </div>
         </div>
+
+        <label className="flex items-start gap-2.5 cursor-pointer select-none">
+          <input
+            type="checkbox"
+            required
+            checked={agreedTerms}
+            onChange={(e) => setAgreedTerms(e.target.checked)}
+            className="mt-0.5 w-4 h-4 accent-emerald-600 rounded shrink-0"
+          />
+          <span className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug">
+            I agree to the{" "}
+            <Link href="/legal/terms" className="font-semibold text-emerald-600 hover:underline">
+              Terms of Service
+            </Link>{" "}
+            and confirm I will use SevaCraft Studio only for formatting genuine documents with the holder&apos;s consent. Forgery or misuse is strictly prohibited.
+          </span>
+        </label>
 
         <button
           type="submit"

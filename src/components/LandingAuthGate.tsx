@@ -93,6 +93,7 @@ export function LandingAuthGate({
   const [regPhone, setRegPhone] = useState("");
   const [email, setEmail] = useState("");
   const [regPassword, setRegPassword] = useState("");
+  const [agreedTerms, setAgreedTerms] = useState(false);
 
   // Login state
   const [loginPhone, setLoginPhone] = useState("");
@@ -104,6 +105,10 @@ export function LandingAuthGate({
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    if (!agreedTerms) {
+      setError("Please accept the Terms & Genuine-Use Declaration to continue.");
+      return;
+    }
     setLoading(true);
     try {
       const res = await fetch("/api/auth/register", {
@@ -407,6 +412,23 @@ export function LandingAuthGate({
                     />
                   </div>
 
+                  <label className="flex items-start gap-2.5 pt-1 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      required
+                      checked={agreedTerms}
+                      onChange={(e) => setAgreedTerms(e.target.checked)}
+                      className="mt-0.5 w-4 h-4 accent-emerald-600 rounded shrink-0"
+                    />
+                    <span className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug">
+                      I agree to the{" "}
+                      <Link href="/legal/terms" className="font-semibold text-emerald-600 hover:underline">
+                        Terms of Service
+                      </Link>{" "}
+                      and confirm I will use SevaCraft Studio only for formatting genuine documents with the holder&apos;s consent. Forgery or misuse is strictly prohibited.
+                    </span>
+                  </label>
+
                   <button
                     type="submit"
                     disabled={loading}
@@ -479,6 +501,23 @@ export function LandingAuthGate({
                       className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
                     />
                   </div>
+
+                  <label className="flex items-start gap-2.5 pt-1 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      required
+                      checked={agreedTerms}
+                      onChange={(e) => setAgreedTerms(e.target.checked)}
+                      className="mt-0.5 w-4 h-4 accent-emerald-600 rounded shrink-0"
+                    />
+                    <span className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug">
+                      I agree to the{" "}
+                      <Link href="/legal/terms" className="font-semibold text-emerald-600 hover:underline">
+                        Terms of Service
+                      </Link>{" "}
+                      and confirm I will use SevaCraft Studio only for formatting genuine documents with the holder&apos;s consent. Forgery or misuse is strictly prohibited.
+                    </span>
+                  </label>
 
                   <button
                     type="submit"

@@ -10,7 +10,6 @@ export default function RefundPolicyPage() {
       </p>
       <ul className="list-disc pl-5 space-y-2 text-xs">
         <li><strong>No Refund After Delivery:</strong> Because digital card exports are delivered instantly upon payment, completed and delivered orders are generally non-refundable.</li>
-        <li><strong>Failed or Duplicate Payments:</strong> If an amount is debited from your UPI/bank account but your card did not unlock due to a network error, or in case of a duplicate charge, please contact us within 48 hours with your Razorpay Payment ID.</li>
         <li><strong>Refund Timeline:</strong> Approved refunds are processed back to the original payment method within <strong>5–7 business days</strong>.</li>
       </ul>
       <div className="pt-2">
