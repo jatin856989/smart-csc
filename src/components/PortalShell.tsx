@@ -25,8 +25,10 @@ import {
   LogIn,
   LogOut,
   UserPlus,
+  Loader2,
 } from "lucide-react";
 import { TOOLS_REGISTRY } from "@/lib/toolsRegistry";
+import { LandingAuthGate } from "@/components/LandingAuthGate";
 
 interface PublicConfig {
   site: {
@@ -88,8 +90,12 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
   const [bannerDismissed, setBannerDismissed] = useState(false);
   const [popupDismissed, setPopupDismissed] = useState(false);
   const [user, setUser] = useState<{ name: string; phone: string; balance: number } | null>(null);
+  const [authChecked, setAuthChecked] = useState(false);
 
   const isAdminRoute = pathname.startsWith("/admin");
+  const isLegalRoute = pathname.startsWith("/legal");
+  const isLoginRoute = pathname === "/login";
+  const isRegisterRoute = pathname === "/register";
 
   useEffect(() => {
     if (isAdminRoute) return;
@@ -109,7 +115,8 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
         .then((me) => {
           setUser(me?.authenticated && me?.user ? me.user : null);
         })
-        .catch(() => {});
+        .catch(() => {})
+        .finally(() => setAuthChecked(true));
     };
     loadMe();
     window.addEventListener("sevacraft-wallet-updated", loadMe);
@@ -120,6 +127,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
     await fetch("/api/auth/logout", { method: "POST" });
     setUser(null);
     window.dispatchEvent(new Event("sevacraft-wallet-updated"));
+    router.push("/");
     router.refresh();
   };
 
@@ -329,6 +337,59 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
           )}
         </div>
       </div>
+    );
+  }
+
+  // Public Legal pages stay cleanly readable without forcing login
+  if (isLegalRoute && !user) {
+    return (
+      <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
+        <header className="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
+          <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
+            <Link href="/" className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-white">
+                <ShieldCheck className="w-4 h-4" />
+              </div>
+              <span className="text-sm font-extrabold">SevaCraft Studio</span>
+            </Link>
+            <Link
+              href="/"
+              className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold"
+            >
+              Register / Sign In
+            </Link>
+          </div>
+        </header>
+        <main className="flex-1 max-w-5xl w-full mx-auto p-4 lg:p-8">{children}</main>
+      </div>
+    );
+  }
+
+  // Wait briefly for auth check before rendering protected dashboard so it never flickers
+  if (!authChecked) {
+    return (
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center gap-2.5 text-sm font-semibold text-slate-600 dark:text-slate-300">
+        <Loader2 className="w-5 h-5 animate-spin text-emerald-600" />
+        Loading SevaCraft Studio...
+      </div>
+    );
+  }
+
+  // Logged-out visitor: show Landing + Register/Login screen first
+  if (!user) {
+    return (
+      <LandingAuthGate
+        initialMode={isLoginRoute ? "login" : "register"}
+        dark={dark}
+        onToggleTheme={toggleTheme}
+        banner={pubConfig?.banner}
+        onAuthenticated={(u) => {
+          setUser(u);
+          if (isLoginRoute || isRegisterRoute) {
+            router.replace("/");
+          }
+        }}
+      />
     );
   }
 
