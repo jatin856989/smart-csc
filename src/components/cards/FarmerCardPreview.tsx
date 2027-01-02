@@ -10,6 +10,7 @@ interface FarmerCardPreviewProps {
   frontRef: React.RefObject<HTMLDivElement | null>;
   backRef: React.RefObject<HTMLDivElement | null>;
   onPhotoClick?: () => void;
+  locked?: boolean;
 }
 
 function formatAadhaarDisplay(raw: string, mask: boolean): string {
@@ -67,6 +68,7 @@ export function FarmerCardPreview({
   frontRef,
   backRef,
   onPhotoClick,
+  locked = false,
 }: FarmerCardPreviewProps) {
   const aadhaarDisplay = formatAadhaarDisplay(data.aadhaar, data.maskAadhaar);
   const farmerIdDisplay = formatFarmerIdDisplay(data.farmerId);
@@ -91,6 +93,7 @@ export function FarmerCardPreview({
         <ResponsiveCardFrame
           label="Front Side (85.6 × 54 mm)"
           cardRef={frontRef}
+          locked={locked}
           className="relative rounded-[10px] shadow-md overflow-hidden text-slate-950 select-none bg-white"
         >
           {/* Official Blank AgriStack Background (wheat watermark, AgriStack logo, Ashoka Emblem, frames & gold strip) */}
@@ -222,6 +225,7 @@ export function FarmerCardPreview({
         <ResponsiveCardFrame
           label="Back Side (85.6 × 54 mm)"
           cardRef={backRef}
+          locked={locked}
           className="relative rounded-[10px] shadow-md overflow-hidden text-slate-950 select-none bg-white"
         >
           {/* Official Blank AgriStack Back Background (wheat watermark, AgriStack logo, state circle, phone & globe icons) */}
@@ -388,6 +392,7 @@ export function FarmerCardPreview({
       <ResponsiveCardFrame
         label="Front Side (85.6 × 54 mm)"
         cardRef={frontRef}
+        locked={locked}
         cardStyle={{
           background: "linear-gradient(135deg, #ecf4ed 0%, #ffffff 52%, #dfece1 100%)",
         }}
@@ -488,6 +493,7 @@ export function FarmerCardPreview({
       <ResponsiveCardFrame
         label="Back Side (85.6 × 54 mm)"
         cardRef={backRef}
+        locked={locked}
         cardStyle={{
           background: "linear-gradient(135deg, #ecf4ed 0%, #ffffff 52%, #dfece1 100%)",
         }}

@@ -18,6 +18,7 @@ import { FarmerCardPreview } from "@/components/cards/FarmerCardPreview";
 import { CardActionToolbar } from "@/components/CardActionToolbar";
 import { PhotoCropModal } from "@/components/PhotoCropModal";
 import { parseFarmerPdfSlip } from "@/lib/pdfFarmerParser";
+import { useServicePayment } from "@/lib/useServicePayment";
 
 const SAMPLE_AGRISTACK: FarmerCardData = {
   template: "agristack",
@@ -89,6 +90,19 @@ export default function FarmerIdPage() {
   const photoInputRef = useRef<HTMLInputElement | null>(null);
   const pdfInputRef = useRef<HTMLInputElement | null>(null);
   const farmerIdInputRef = useRef<HTMLInputElement | null>(null);
+
+  const cardFingerprint = JSON.stringify({
+    t: data.template,
+    id: data.farmerId,
+    n: data.nameEng,
+    nh: data.nameHin,
+    d: data.dob,
+    a: data.aadhaar,
+    ad: data.address,
+    p: data.photoDataUrl?.length || 0,
+    l: data.landRecords.length,
+  });
+  const payment = useServicePayment("farmer-id", cardFingerprint);
 
   const updateField = <K extends keyof FarmerCardData>(key: K, value: FarmerCardData[K]) => {
     setData((prev) => ({ ...prev, [key]: value }));
@@ -369,6 +383,7 @@ export default function FarmerIdPage() {
             frontRef={frontRef}
             backRef={backRef}
             filePrefix={`Farmer_ID_${data.nameEng || data.farmerId}`}
+            payment={payment}
           />
         </div>
 
@@ -377,6 +392,7 @@ export default function FarmerIdPage() {
           frontRef={frontRef}
           backRef={backRef}
           onPhotoClick={() => photoInputRef.current?.click()}
+          locked={payment.isLocked}
         />
       </div>
 
@@ -804,6 +820,7 @@ export default function FarmerIdPage() {
           frontRef={frontRef}
           backRef={backRef}
           filePrefix={`Farmer_ID_${data.nameEng || data.farmerId}`}
+          payment={payment}
         />
       </div>
 

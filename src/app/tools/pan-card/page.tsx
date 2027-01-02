@@ -7,6 +7,7 @@ import { QrCodeImg } from "@/components/QrCodeImg";
 import { CardActionToolbar } from "@/components/CardActionToolbar";
 import { CardPairGrid, ResponsiveCardFrame } from "@/components/ResponsiveCardFrame";
 import { PhotoCropModal } from "@/components/PhotoCropModal";
+import { useServicePayment } from "@/lib/useServicePayment";
 
 const DEFAULT_PAN: PanCardData = {
   cardType: "NSDL",
@@ -159,6 +160,7 @@ export default function PanCardPage() {
   const backRef = useRef<HTMLDivElement | null>(null);
   const photoInputRef = useRef<HTMLInputElement | null>(null);
   const signInputRef = useRef<HTMLInputElement | null>(null);
+  const payment = useServicePayment("pan-card", JSON.stringify([data.cardType, data.panNumber, data.name, data.fatherName, data.dob, data.photoDataUrl?.length || 0, data.signatureDataUrl?.length || 0]));
 
   const setField = <K extends keyof PanCardData>(k: K, v: PanCardData[K]) =>
     setData((p) => ({ ...p, [k]: v }));
@@ -246,6 +248,7 @@ export default function PanCardPage() {
             frontRef={frontRef}
             backRef={backRef}
             filePrefix={`PAN_${data.panNumber}`}
+            payment={payment}
           />
         </div>
 
@@ -254,6 +257,7 @@ export default function PanCardPage() {
           <ResponsiveCardFrame
             label="Front Side (85.6 × 54 mm)"
             cardRef={frontRef}
+            locked={payment.isLocked}
             cardStyle={{
               background:
                 "linear-gradient(135deg, #d7ecfb 0%, #eef7fd 45%, #c5e2f7 100%)",
@@ -353,6 +357,7 @@ export default function PanCardPage() {
           <ResponsiveCardFrame
             label="Back Side (85.6 × 54 mm)"
             cardRef={backRef}
+            locked={payment.isLocked}
             cardStyle={{
               background:
                 "linear-gradient(135deg, #d7ecfb 0%, #eef7fd 45%, #c5e2f7 100%)",

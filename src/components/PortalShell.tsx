@@ -415,6 +415,18 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
             children
           )}
         </main>
+
+        {/* Clean Compliance Footer (Required for Razorpay KYC) */}
+        <footer className="border-t border-slate-200/80 dark:border-slate-800 px-4 lg:px-6 py-4 text-[11px] text-slate-500 dark:text-slate-400 flex flex-col sm:flex-row items-center justify-between gap-2 no-print">
+          <span>© {new Date().getFullYear()} SevaCraft Studio. All rights reserved.</span>
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+            <Link href="/legal/about" className="hover:text-emerald-600">About</Link>
+            <Link href="/legal/contact" className="hover:text-emerald-600">Contact</Link>
+            <Link href="/legal/privacy" className="hover:text-emerald-600">Privacy Policy</Link>
+            <Link href="/legal/terms" className="hover:text-emerald-600">Terms</Link>
+            <Link href="/legal/refund" className="hover:text-emerald-600">Refund Policy</Link>
+          </div>
+        </footer>
       </div>
 
       {/* Live Admin Popup Notice */}

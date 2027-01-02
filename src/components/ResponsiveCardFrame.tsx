@@ -11,12 +11,14 @@ interface ResponsiveCardFrameProps {
   children: React.ReactNode;
   className?: string;
   cardStyle?: React.CSSProperties;
+  locked?: boolean;
 }
 
 /**
  * Keeps the inner card node at exact logical CR80 dimensions (428 x 270 px = 85.6 x 54 mm @ 5 px/mm)
  * for razor-sharp 300+ DPI PNG/PDF exports, while visually scaling it smoothly to fit ANY screen width
  * with zero horizontal scrolling and zero excess empty space.
+ * When `locked` is true (before payment), overlays a protective diagonal preview watermark.
  */
 export function ResponsiveCardFrame({
   label,
@@ -24,6 +26,7 @@ export function ResponsiveCardFrame({
   children,
   className = "",
   cardStyle,
+  locked = false,
 }: ResponsiveCardFrameProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [scale, setScale] = useState(1);
@@ -63,6 +66,9 @@ export function ResponsiveCardFrame({
       <div
         className="relative overflow-hidden mx-auto"
         style={{ width: scaledWidth, height: scaledHeight }}
+        onContextMenu={(e) => {
+          if (locked) e.preventDefault();
+        }}
       >
         <div
           style={{
@@ -84,6 +90,26 @@ export function ResponsiveCardFrame({
             {children}
           </div>
         </div>
+
+        {/* Protective Preview Watermark (outside cardRef or over scaled card; removed instantly after payment) */}
+        {locked && (
+          <div className="absolute inset-0 z-20 pointer-events-none select-none overflow-hidden flex items-center justify-center">
+            <div
+              className="flex flex-col items-center justify-center gap-6 -rotate-24 opacity-40"
+              style={{ width: "160%" }}
+            >
+              <div className="text-[13px] font-black tracking-[0.22em] text-slate-900 bg-white/60 px-3 py-0.5 rounded whitespace-nowrap">
+                PREVIEW ONLY · PAY TO DOWNLOAD
+              </div>
+              <div className="text-[13px] font-black tracking-[0.22em] text-emerald-950 bg-white/70 px-3 py-0.5 rounded whitespace-nowrap">
+                SEVACRAFT PREVIEW · WATERMARKED
+              </div>
+              <div className="text-[13px] font-black tracking-[0.22em] text-slate-900 bg-white/60 px-3 py-0.5 rounded whitespace-nowrap">
+                PREVIEW ONLY · PAY TO DOWNLOAD
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -93,7 +119,6 @@ export function ResponsiveCardFrame({
  * Clean responsive grid for Front & Back CR80 card previews:
  * - Single column on mobile (< 768px)
  * - Side-by-side 2-column on tablet/desktop (>= 768px)
- * Zero horizontal scrollbars at any viewport width.
  */
 export function CardPairGrid({ children }: { children: React.ReactNode }) {
   return (

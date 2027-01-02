@@ -7,6 +7,7 @@ import { QrCodeImg } from "@/components/QrCodeImg";
 import { CardActionToolbar } from "@/components/CardActionToolbar";
 import { CardPairGrid, ResponsiveCardFrame } from "@/components/ResponsiveCardFrame";
 import { PhotoCropModal } from "@/components/PhotoCropModal";
+import { useServicePayment } from "@/lib/useServicePayment";
 
 const DEFAULT_AADHAAR: AadhaarCardData = {
   aadhaarNumber: "5482 9104 3376",
@@ -38,6 +39,7 @@ export default function AadhaarCardPage() {
   const frontRef = useRef<HTMLDivElement | null>(null);
   const backRef = useRef<HTMLDivElement | null>(null);
   const photoInputRef = useRef<HTMLInputElement | null>(null);
+  const payment = useServicePayment("aadhaar-card", JSON.stringify([data.aadhaarNumber, data.nameEng, data.dob, data.addressEng, data.photoDataUrl?.length || 0]));
 
   const setField = <K extends keyof AadhaarCardData>(k: K, v: AadhaarCardData[K]) =>
     setData((p) => ({ ...p, [k]: v }));
@@ -97,6 +99,7 @@ export default function AadhaarCardPage() {
             frontRef={frontRef}
             backRef={backRef}
             filePrefix={`Aadhaar_${data.nameEng}`}
+            payment={payment}
           />
         </div>
 
@@ -105,6 +108,7 @@ export default function AadhaarCardPage() {
           <ResponsiveCardFrame
             label="Front Side (85.6 × 54 mm)"
             cardRef={frontRef}
+            locked={payment.isLocked}
             className="rounded-[10px] border border-slate-300 bg-white shadow-md overflow-hidden flex flex-col justify-between text-slate-900 select-none"
           >
               {/* Tricolor Header */}
@@ -182,6 +186,7 @@ export default function AadhaarCardPage() {
           <ResponsiveCardFrame
             label="Back Side (85.6 × 54 mm)"
             cardRef={backRef}
+            locked={payment.isLocked}
             className="rounded-[10px] border border-slate-300 bg-white shadow-md overflow-hidden flex flex-col justify-between text-slate-900 select-none"
           >
               <div>

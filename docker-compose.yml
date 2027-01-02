@@ -7,6 +7,9 @@ services:
     restart: unless-stopped
     ports:
       - "0.0.0.0:4700:3000"
+    env_file:
+      - path: .env
+        required: false
     environment:
       - NODE_ENV=production
       - DATA_DIR=/app/data

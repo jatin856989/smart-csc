@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { Camera, Upload, Printer, FileDown } from "lucide-react";
 import { jsPDF } from "jspdf";
 import { PhotoCropModal } from "@/components/PhotoCropModal";
+import { useServicePayment } from "@/lib/useServicePayment";
 
 type SheetType = "4x6" | "a4";
 
@@ -13,6 +14,7 @@ export default function PassportPhotoPage() {
   const [sheet, setSheet] = useState<SheetType>("a4");
   const [copies, setCopies] = useState<number>(12);
   const [showBorder, setShowBorder] = useState(true);
+  const payment = useServicePayment("passport-photo", JSON.stringify([photo?.length || 0, sheet, copies]));
 
   const photoW = 35; // mm (standard Indian passport size)
   const photoH = 45; // mm
@@ -26,8 +28,12 @@ export default function PassportPhotoPage() {
     e.target.value = "";
   };
 
-  const downloadPdf = () => {
+  const downloadPdf = async () => {
     if (!photo) return;
+    if (payment.isLocked) {
+      const ok = await payment.startPayment(`Passport_${copies}x`);
+      if (!ok) return;
+    }
     const is4x6 = sheet === "4x6";
     const pageW = is4x6 ? 152.4 : 210;
     const pageH = is4x6 ? 101.6 : 297;
@@ -59,8 +65,12 @@ export default function PassportPhotoPage() {
     pdf.save(`Passport_Photos_${copies}x_${sheet.toUpperCase()}.pdf`);
   };
 
-  const printSheet = () => {
+  const printSheet = async () => {
     if (!photo) return;
+    if (payment.isLocked) {
+      const ok = await payment.startPayment(`Passport_${copies}x`);
+      if (!ok) return;
+    }
     const is4x6 = sheet === "4x6";
     const cols = is4x6 ? 4 : 5;
     const win = window.open("", "_blank", "width=900,height=700");

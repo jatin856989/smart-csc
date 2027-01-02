@@ -7,6 +7,7 @@ import { QrCodeImg } from "@/components/QrCodeImg";
 import { CardActionToolbar } from "@/components/CardActionToolbar";
 import { CardPairGrid, ResponsiveCardFrame } from "@/components/ResponsiveCardFrame";
 import { PhotoCropModal } from "@/components/PhotoCropModal";
+import { useServicePayment } from "@/lib/useServicePayment";
 
 const DEFAULT_VOTER: VoterCardData = {
   epicNumber: "HRN2847193",
@@ -32,6 +33,7 @@ export default function VoterCardPage() {
   const frontRef = useRef<HTMLDivElement | null>(null);
   const backRef = useRef<HTMLDivElement | null>(null);
   const photoInputRef = useRef<HTMLInputElement | null>(null);
+  const payment = useServicePayment("voter-card", JSON.stringify([data.epicNumber, data.nameEng, data.dob, data.addressEng, data.photoDataUrl?.length || 0]));
 
   const setField = <K extends keyof VoterCardData>(k: K, v: VoterCardData[K]) =>
     setData((p) => ({ ...p, [k]: v }));
@@ -89,6 +91,7 @@ export default function VoterCardPage() {
             frontRef={frontRef}
             backRef={backRef}
             filePrefix={`Voter_${data.epicNumber}`}
+            payment={payment}
           />
         </div>
 
@@ -97,6 +100,7 @@ export default function VoterCardPage() {
           <ResponsiveCardFrame
             label="Front Side (85.6 × 54 mm)"
             cardRef={frontRef}
+            locked={payment.isLocked}
             cardStyle={{
               background: "linear-gradient(145deg, #fff7ed 0%, #ffffff 50%, #eef2ff 100%)",
             }}
@@ -163,6 +167,7 @@ export default function VoterCardPage() {
           <ResponsiveCardFrame
             label="Back Side (85.6 × 54 mm)"
             cardRef={backRef}
+            locked={payment.isLocked}
             cardStyle={{
               background: "linear-gradient(145deg, #fff7ed 0%, #ffffff 50%, #eef2ff 100%)",
             }}

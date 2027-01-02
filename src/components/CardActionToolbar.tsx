@@ -1,24 +1,38 @@
 "use client";
 
 import React, { useState } from "react";
-import { Printer, FileDown, Image as ImageIcon, Loader2 } from "lucide-react";
+import {
+  Printer,
+  FileDown,
+  Image as ImageIcon,
+  Loader2,
+  Lock,
+  CheckCircle2,
+  IndianRupee,
+} from "lucide-react";
 import { downloadCardsAsA4Pdf, downloadNodeAsPng, printCards } from "@/lib/cardExport";
+import type { ServicePaymentState } from "@/lib/useServicePayment";
 
 interface CardActionToolbarProps {
   frontRef: React.RefObject<HTMLDivElement | null>;
   backRef: React.RefObject<HTMLDivElement | null>;
   filePrefix: string;
+  payment?: ServicePaymentState;
 }
 
 export function CardActionToolbar({
   frontRef,
   backRef,
   filePrefix,
+  payment,
 }: CardActionToolbarProps) {
   const [busy, setBusy] = useState<string | null>(null);
 
   const safePrefix =
     filePrefix.replace(/[^a-zA-Z0-9_-]+/g, "_").replace(/^_+|_+$/g, "") || "SevaCraft_Card";
+
+  const isLocked = Boolean(payment?.isLocked);
+  const price = payment?.price ?? 0;
 
   const trackUsage = (action: "print" | "pdf" | "png_front" | "png_back") => {
     try {
@@ -31,9 +45,11 @@ export function CardActionToolbar({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           serviceId: slug,
-          serviceName: slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
+          serviceName:
+            payment?.serviceName ||
+            slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
           action,
-          detail: safePrefix,
+          detail: payment?.lastPaymentId ? `${safePrefix} · Paid (${payment.lastPaymentId})` : safePrefix,
         }),
       }).catch(() => {});
     } catch {
@@ -41,7 +57,17 @@ export function CardActionToolbar({
     }
   };
 
-  const runAction = async (key: "print" | "pdf" | "png_front" | "png_back", fn: () => Promise<void>) => {
+  const runAction = async (
+    key: "print" | "pdf" | "png_front" | "png_back",
+    fn: () => Promise<void>
+  ) => {
+    if (payment?.isLocked) {
+      const paid = await payment.startPayment(safePrefix);
+      if (!paid) return;
+      // Wait a tick for watermark to clear from UI before capture
+      await new Promise((r) => setTimeout(r, 120));
+    }
+
     try {
       setBusy(key);
       await fn();
@@ -55,66 +81,121 @@ export function CardActionToolbar({
   };
 
   return (
-    <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
-      <button
-        type="button"
-        disabled={!!busy}
-        onClick={() =>
-          runAction("print", async () => {
-            if (!frontRef.current || !backRef.current) return;
-            await printCards(frontRef.current, backRef.current, safePrefix);
-          })
-        }
-        className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm disabled:opacity-60 transition cursor-pointer"
-      >
-        {busy === "print" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Printer className="w-3.5 h-3.5" />}
-        Print CR80 Card
-      </button>
+    <div className="space-y-2 w-full sm:w-auto">
+      <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
+        {isLocked && payment && (
+          <button
+            type="button"
+            disabled={payment.paying || !!busy}
+            onClick={() => payment.startPayment(safePrefix)}
+            className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white shadow-md shadow-emerald-600/20 disabled:opacity-60 transition cursor-pointer"
+          >
+            {payment.paying ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <IndianRupee className="w-3.5 h-3.5" />
+            )}
+            {payment.paying ? "Opening Razorpay..." : `Pay ₹${price} & Unlock`}
+          </button>
+        )}
 
-      <button
-        type="button"
-        disabled={!!busy}
-        onClick={() =>
-          runAction("pdf", async () => {
-            if (!frontRef.current || !backRef.current) return;
-            await downloadCardsAsA4Pdf(frontRef.current, backRef.current, `${safePrefix}_A4.pdf`);
-          })
-        }
-        className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 text-white shadow-sm disabled:opacity-60 transition cursor-pointer"
-      >
-        {busy === "pdf" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FileDown className="w-3.5 h-3.5" />}
-        Download A4 PDF
-      </button>
+        {!isLocked && payment?.paymentRequired && payment.price > 0 && (
+          <span className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">
+            <CheckCircle2 className="w-3.5 h-3.5" />
+            Unlocked for this card
+          </span>
+        )}
 
-      <button
-        type="button"
-        disabled={!!busy}
-        onClick={() =>
-          runAction("png_front", async () => {
-            if (!frontRef.current) return;
-            await downloadNodeAsPng(frontRef.current, `${safePrefix}_Front.png`);
-          })
-        }
-        className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700/80 disabled:opacity-60 transition cursor-pointer"
-      >
-        {busy === "png_front" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ImageIcon className="w-3.5 h-3.5" />}
-        Front PNG
-      </button>
+        <button
+          type="button"
+          disabled={!!busy || payment?.paying}
+          onClick={() =>
+            runAction("print", async () => {
+              if (!frontRef.current || !backRef.current) return;
+              await printCards(frontRef.current, backRef.current, safePrefix);
+            })
+          }
+          className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm disabled:opacity-60 transition cursor-pointer"
+        >
+          {busy === "print" ? (
+            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+          ) : isLocked ? (
+            <Lock className="w-3.5 h-3.5" />
+          ) : (
+            <Printer className="w-3.5 h-3.5" />
+          )}
+          Print CR80
+        </button>
 
-      <button
-        type="button"
-        disabled={!!busy}
-        onClick={() =>
-          runAction("png_back", async () => {
-            if (!backRef.current) return;
-            await downloadNodeAsPng(backRef.current, `${safePrefix}_Back.png`);
-          })
-        }
-        className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700/80 disabled:opacity-60 transition cursor-pointer"
-      >
-        {busy === "png_back" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ImageIcon className="w-3.5 h-3.5" />}
-        Back PNG
-      </button>
+        <button
+          type="button"
+          disabled={!!busy || payment?.paying}
+          onClick={() =>
+            runAction("pdf", async () => {
+              if (!frontRef.current || !backRef.current) return;
+              await downloadCardsAsA4Pdf(frontRef.current, backRef.current, `${safePrefix}_A4.pdf`);
+            })
+          }
+          className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 text-white shadow-sm disabled:opacity-60 transition cursor-pointer"
+        >
+          {busy === "pdf" ? (
+            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+          ) : isLocked ? (
+            <Lock className="w-3.5 h-3.5" />
+          ) : (
+            <FileDown className="w-3.5 h-3.5" />
+          )}
+          Download A4 PDF
+        </button>
+
+        <button
+          type="button"
+          disabled={!!busy || payment?.paying}
+          onClick={() =>
+            runAction("png_front", async () => {
+              if (!frontRef.current) return;
+              await downloadNodeAsPng(frontRef.current, `${safePrefix}_Front.png`);
+            })
+          }
+          className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700/80 disabled:opacity-60 transition cursor-pointer"
+        >
+          {busy === "png_front" ? (
+            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+          ) : isLocked ? (
+            <Lock className="w-3 h-3 opacity-70" />
+          ) : (
+            <ImageIcon className="w-3.5 h-3.5" />
+          )}
+          Front PNG
+        </button>
+
+        <button
+          type="button"
+          disabled={!!busy || payment?.paying}
+          onClick={() =>
+            runAction("png_back", async () => {
+              if (!backRef.current) return;
+              await downloadNodeAsPng(backRef.current, `${safePrefix}_Back.png`);
+            })
+          }
+          className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700/80 disabled:opacity-60 transition cursor-pointer"
+        >
+          {busy === "png_back" ? (
+            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+          ) : isLocked ? (
+            <Lock className="w-3 h-3 opacity-70" />
+          ) : (
+            <ImageIcon className="w-3.5 h-3.5" />
+          )}
+          Back PNG
+        </button>
+      </div>
+
+      {payment?.error && (
+        <div className="text-[11px] font-medium text-rose-600 dark:text-rose-400">
+          {payment.error}
+        </div>
+      )}
     </div>
   );
 }

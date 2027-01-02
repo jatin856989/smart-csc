@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { Layers, Upload, Trash2, FileDown, Printer, Plus } from "lucide-react";
 import { jsPDF } from "jspdf";
 import { CR80_HEIGHT_MM, CR80_WIDTH_MM } from "@/lib/cardExport";
+import { useServicePayment } from "@/lib/useServicePayment";
 
 interface CardPair {
   id: string;
@@ -47,11 +48,17 @@ export default function PvcSheetPage() {
   };
 
   const filledPairs = pairs.filter((p) => p.front || p.back);
+  const fp = JSON.stringify(filledPairs.map((p) => [p.front?.length || 0, p.back?.length || 0]));
+  const payment = useServicePayment("pvc-sheet", fp);
 
-  const exportA4Pdf = () => {
+  const exportA4Pdf = async () => {
     if (!filledPairs.length) {
       alert("Please upload at least one card image first.");
       return;
+    }
+    if (payment.isLocked) {
+      const ok = await payment.startPayment(`PVC_Sheet_${filledPairs.length}`);
+      if (!ok) return;
     }
     const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
     const gapX = 10;
@@ -87,10 +94,14 @@ export default function PvcSheetPage() {
     pdf.save(`SevaCraft_PVC_Sheet_${filledPairs.length}_Cards.pdf`);
   };
 
-  const printSheet = () => {
+  const printSheet = async () => {
     if (!filledPairs.length) {
       alert("Please upload at least one card image first.");
       return;
+    }
+    if (payment.isLocked) {
+      const ok = await payment.startPayment(`PVC_Sheet_${filledPairs.length}`);
+      if (!ok) return;
     }
     const win = window.open("", "_blank", "width=950,height=800");
     if (!win) return;

@@ -3,6 +3,7 @@ node_modules/
 out/
 data/
 tsconfig.tsbuildinfo
+.env
 .env*.local
 *.log
 Agri_Farmer_Card_*.pdf
