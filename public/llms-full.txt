@@ -1,0 +1,41 @@
+# SevaCraft Studio — Complete Reference for AI & Search Agents
+
+## Overview
+SevaCraft Studio is an independent Indian online document-formatting and print-layout software suite designed for CSC/VLE operators, cyber cafes, print shops, and citizens. All card rendering, PDF slip parsing, photo cropping, signature drawing, and QR code generation execute locally in the user's browser at 300+ DPI targeting standard ISO/IEC 7810 ID-1 (CR80 PVC) dimensions: 85.6 mm × 54.0 mm.
+
+SevaCraft Studio is NOT a government portal and does not store user Aadhaar numbers, PAN numbers, Farmer IDs, photographs, signatures, or generated card files on its servers.
+
+## Services Catalog
+
+### 1. Farmer ID Card Studio (`/tools/farmer-id`)
+- Templates:
+  1. AgriStack State Registry (official layout with wheat-stalk watermark, Ashoka Emblem, State Seal including Haryana Government crest, vertical Approval & Download dates, Farmer ID, QR code, and 6-column Land Records table with auto `(+N more records)` summary).
+  2. Mera Kisan Card / Agri Card (bilingual Hindi & English layout with 7-column land table and optional Aadhaar masking).
+- Smart PDF Slip Auto-Fill: Accepts multi-page "Farmer Registration Form" PDF slips directly in the browser via PDF.js, automatically extracting Farmer ID, Name (English & Hindi), Father/Identifier Name, DOB, Gender, Caste, Mobile, Address, Registration Date, embedded Farmer Photograph, and all Land Ownership rows (State, District, Sub-District, Village, Khata/S.No, Khasra/S/S, Hectare Area).
+- Outputs: Exact CR80 Print, A4 Side-by-Side PDF, Front PNG (300+ DPI), Back PNG (300+ DPI).
+
+### 2. Aadhaar PVC Card Maker (`/tools/aadhaar-card`)
+- Bilingual English + Hindi/Local Name, Father/Husband relation, Address, DOB, Gender, VID, Issue Date, Masked Aadhaar toggle (`XXXX XXXX 1234`), Photo Cropper, QR Code, Front & Back CR80 export.
+
+### 3. PAN Card Maker (`/tools/pan-card`)
+- Supports NSDL (Protean) and UTIITSL layouts, Photo Cropper, Signature Image Upload (with contain-fit cropper) + Built-in Draw Signature Canvas Pad, QR Code, Front & Back CR80 export.
+
+### 4. Voter ID (EPIC) Card Maker (`/tools/voter-card`)
+- Bilingual e-EPIC layout with EPIC Number, Name, Relation, Gender, DOB, Assembly Constituency, Part No., Address, Photo Cropper, QR Code, Front & Back CR80 export.
+
+### 5. e-Shram (UAN) Card Maker (`/tools/eshram-card`)
+- 12-digit UAN Number, Name, Father's Name, DOB, Gender, Blood Group, Primary Occupation, Current Address, Emergency Contact, Photo Cropper, QR Code, Front & Back CR80 export.
+
+### 6. PVC Multi-Card A4 Sheet Printer (`/tools/pvc-sheet`)
+- Upload up to 5 front/back CR80 card image pairs onto one A4 print sheet with optional cut guides and direct PDF/Print output.
+
+### 7. Passport Photo Sheet Maker (`/tools/passport-photo`)
+- Interactive cropper locked to 35 × 45 mm Indian passport ratio; generates 4–8 photos on 4×6 paper or 6–30 photos on A4 paper with cut borders.
+
+### 8. Live IFSC, Pincode & Post Office Finder (`/tools/lookups`)
+- Real-time Indian bank IFSC branch lookup (Bank, Branch, MICR, Address, UPI/IMPS/NEFT/RTGS availability).
+- Real-time India Post PIN code and Post Office search (Branch type, Block, District, State, Delivery status).
+
+## Payment & Privacy Model
+- Pay-per-use Razorpay checkout (UPI QR, GPay, PhonePe, Paytm, Cards, Netbanking) unlocks watermark-free 300+ DPI export for a single card configuration.
+- Zero personal identity data is stored server-side.

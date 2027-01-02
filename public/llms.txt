@@ -1,0 +1,25 @@
+# SevaCraft Studio
+
+> SevaCraft Studio is a privacy-first, browser-based Indian digital card formatting and VLE (Village Level Entrepreneur) print studio. It generates ISO CR80 (85.6 × 54 mm) 300+ DPI print-ready PVC cards, A4 multi-card print sheets, 35 × 45 mm passport photo sheets, and real-time IFSC & India Post Pincode lookups.
+
+## Core Card Studios
+- [Farmer ID Card Studio (AgriStack & Mera Kisan)](/tools/farmer-id): Generate official AgriStack State Registry and Mera Kisan PVC cards. Supports automatic client-side parsing of multi-page Farmer Registration Form PDF slips (auto-extracting farmer details, embedded photo, and land ownership records).
+- [Aadhaar PVC Card Maker](/tools/aadhaar-card): Create bilingual Hindi/English CR80 front and back Aadhaar PVC layouts with Aadhaar masking toggle, QR code, photo cropper, and A4 PDF/PNG export.
+- [PAN Card Maker (NSDL & UTIITSL)](/tools/pan-card): Format NSDL and UTIITSL style PAN cards with photo cropper, signature upload or interactive draw-signature pad, QR code, and print-ready export.
+- [Voter ID (EPIC) Card Maker](/tools/voter-card): Generate bilingual Elector Photo Identity Card (e-EPIC) CR80 front and back cards with constituency and part details.
+- [e-Shram (UAN) Card Maker](/tools/eshram-card): Create Universal Account Number (UAN) e-Shram PVC cards with occupation, blood group, emergency contact, and QR code.
+
+## Print & Lookup Utilities
+- [PVC Multi-Card A4 Sheet Printer](/tools/pvc-sheet): Arrange up to 5 front/back CR80 PVC cards on a single A4 page with optional cut borders.
+- [Passport Photo Sheet Maker](/tools/passport-photo): Auto-crop photos to exact 35 × 45 mm Indian passport dimensions and print 4 to 30 copies on 4×6 or A4 sheets.
+- [IFSC, Pincode & Post Office Finder](/tools/lookups): Live real-time lookup for Indian bank IFSC codes (branch, MICR, UPI/NEFT/RTGS/IMPS) and India Post PIN codes.
+
+## Compliance & Policies
+- [About SevaCraft Studio](/legal/about)
+- [Contact Us](/legal/contact)
+- [Privacy Policy](/legal/privacy): 100% browser-side rendering with zero storage of personal identity numbers, photos, or generated PDFs.
+- [Terms & Conditions](/legal/terms)
+- [Refund & Cancellation Policy](/legal/refund)
+
+## Detailed Reference
+- [Full LLM Documentation](/llms-full.txt)
