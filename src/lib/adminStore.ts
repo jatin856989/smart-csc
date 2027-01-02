@@ -25,6 +25,53 @@ export interface ServiceConfig {
   paymentRequired: boolean;
 }
 
+export interface UpiConfig {
+  upiId: string;
+  payeeName: string;
+  minTopup: number;
+  quickAmounts: number[];
+  razorpayEnabled: boolean;
+}
+
+export interface UserAccount {
+  id: string;
+  name: string;
+  phone: string;
+  email: string;
+  passwordSalt: string;
+  passwordHash: string;
+  balance: number;
+  status: "ACTIVE" | "BLOCKED";
+  createdAt: string;
+  lastLoginAt: string;
+}
+
+export interface TopupRequest {
+  id: string;
+  userId: string;
+  userName: string;
+  userPhone: string;
+  amount: number;
+  utr: string;
+  status: "PENDING" | "APPROVED" | "REJECTED";
+  note: string;
+  createdAt: string;
+  processedAt?: string;
+}
+
+export interface WalletTransaction {
+  id: string;
+  userId: string;
+  userName: string;
+  userPhone: string;
+  type: "CREDIT" | "DEBIT";
+  amount: number;
+  balanceAfter: number;
+  purpose: string;
+  referenceId: string;
+  createdAt: string;
+}
+
 export interface UsageLog {
   id: string;
   timestamp: string;
@@ -71,9 +118,13 @@ export interface AdminStore {
     maintenanceMode: boolean;
     maintenanceMessage: string;
   };
+  upi: UpiConfig;
   banner: BannerConfig;
   popup: PopupNoticeConfig;
   services: ServiceConfig[];
+  users: UserAccount[];
+  topupRequests: TopupRequest[];
+  walletTxns: WalletTransaction[];
   usageLogs: UsageLog[];
   payments: PaymentRecord[];
   auditLogs: AuditLog[];
@@ -81,6 +132,14 @@ export interface AdminStore {
 
 const DATA_DIR = process.env.DATA_DIR || path.join(process.cwd(), "data");
 const STORE_PATH = path.join(DATA_DIR, "sevacraft-admin.json");
+
+export const DEFAULT_UPI: UpiConfig = {
+  upiId: "jatinbansal1936@okicici",
+  payeeName: "SevaCraft Studio",
+  minTopup: 10,
+  quickAmounts: [100, 200, 300, 500, 1000],
+  razorpayEnabled: false,
+};
 
 export function hashPassword(password: string, salt: string): string {
   return crypto.scryptSync(password, salt, 64).toString("hex");
@@ -102,8 +161,10 @@ function createDefaultStore(): AdminStore {
       supportPhone: "",
       supportEmail: "",
       maintenanceMode: false,
-      maintenanceMessage: "SevaCraft Studio is currently undergoing scheduled maintenance. Please check back shortly.",
+      maintenanceMessage:
+        "SevaCraft Studio is currently undergoing scheduled maintenance. Please check back shortly.",
     },
+    upi: { ...DEFAULT_UPI },
     banner: {
       enabled: false,
       text: "Welcome to SevaCraft Studio — Instant CR80 PVC Farmer ID, PAN, Aadhaar, Voter & e-Shram Card Printing!",
@@ -114,7 +175,8 @@ function createDefaultStore(): AdminStore {
     popup: {
       enabled: false,
       title: "Important Notice",
-      message: "Upload your Farmer Registration Form PDF slip to auto-fill farmer details, photo, and land records instantly.",
+      message:
+        "Upload your Farmer Registration Form PDF slip to auto-fill farmer details, photo, and land records instantly.",
     },
     services: [
       { id: "farmer-id", name: "Farmer ID Card (AgriStack)", category: "cards", enabled: true, price: 20, paymentRequired: true },
@@ -126,6 +188,9 @@ function createDefaultStore(): AdminStore {
       { id: "passport-photo", name: "Passport Photo Sheet Maker", category: "utilities", enabled: true, price: 10, paymentRequired: true },
       { id: "lookups", name: "IFSC, Pincode & Post Office Finder", category: "utilities", enabled: true, price: 0, paymentRequired: false },
     ],
+    users: [],
+    topupRequests: [],
+    walletTxns: [],
     usageLogs: [],
     payments: [],
     auditLogs: [
@@ -155,13 +220,33 @@ export function readAdminStore(): AdminStore {
   }
   try {
     const raw = fs.readFileSync(STORE_PATH, "utf-8");
-    const parsed = JSON.parse(raw) as AdminStore;
+    const parsed = JSON.parse(raw) as Partial<AdminStore>;
     if (!parsed.auth || !parsed.services) {
       const initial = createDefaultStore();
       writeAdminStore(initial);
       return initial;
     }
-    return parsed;
+    // Safe migration for existing persisted stores on VPS
+    let mutated = false;
+    if (!parsed.upi) {
+      parsed.upi = { ...DEFAULT_UPI };
+      mutated = true;
+    }
+    if (!Array.isArray(parsed.users)) {
+      parsed.users = [];
+      mutated = true;
+    }
+    if (!Array.isArray(parsed.topupRequests)) {
+      parsed.topupRequests = [];
+      mutated = true;
+    }
+    if (!Array.isArray(parsed.walletTxns)) {
+      parsed.walletTxns = [];
+      mutated = true;
+    }
+    const store = parsed as AdminStore;
+    if (mutated) writeAdminStore(store);
+    return store;
   } catch {
     const initial = createDefaultStore();
     writeAdminStore(initial);

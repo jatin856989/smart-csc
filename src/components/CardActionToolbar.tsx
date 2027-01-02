@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import {
   Printer,
   FileDown,
@@ -8,7 +9,8 @@ import {
   Loader2,
   Lock,
   CheckCircle2,
-  IndianRupee,
+  Wallet,
+  LogIn,
 } from "lucide-react";
 import { downloadCardsAsA4Pdf, downloadNodeAsPng, printCards } from "@/lib/cardExport";
 import type { ServicePaymentState } from "@/lib/useServicePayment";
@@ -49,7 +51,9 @@ export function CardActionToolbar({
             payment?.serviceName ||
             slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
           action,
-          detail: payment?.lastPaymentId ? `${safePrefix} · Paid (${payment.lastPaymentId})` : safePrefix,
+          detail: payment?.lastPaymentId
+            ? `${safePrefix} · Wallet (${payment.lastPaymentId})`
+            : safePrefix,
         }),
       }).catch(() => {});
     } catch {
@@ -64,7 +68,6 @@ export function CardActionToolbar({
     if (payment?.isLocked) {
       const paid = await payment.startPayment(safePrefix);
       if (!paid) return;
-      // Wait a tick for watermark to clear from UI before capture
       await new Promise((r) => setTimeout(r, 120));
     }
 
@@ -83,7 +86,29 @@ export function CardActionToolbar({
   return (
     <div className="space-y-2 w-full sm:w-auto">
       <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
-        {isLocked && payment && (
+        {/* Primary Wallet Unlock / Auth / Top-up CTA when locked */}
+        {isLocked && payment && !payment.authenticated && (
+          <button
+            type="button"
+            onClick={() => payment.startPayment(safePrefix)}
+            className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white shadow-md shadow-emerald-600/20 transition cursor-pointer"
+          >
+            <LogIn className="w-3.5 h-3.5" />
+            Sign In to Unlock (₹{price})
+          </button>
+        )}
+
+        {isLocked && payment && payment.authenticated && payment.needsTopup && (
+          <Link
+            href="/wallet"
+            className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-600 text-slate-950 shadow-sm transition"
+          >
+            <Wallet className="w-3.5 h-3.5" />
+            Add Money (Bal ₹{payment.walletBalance} / Need ₹{price})
+          </Link>
+        )}
+
+        {isLocked && payment && payment.authenticated && !payment.needsTopup && (
           <button
             type="button"
             disabled={payment.paying || !!busy}
@@ -93,9 +118,9 @@ export function CardActionToolbar({
             {payment.paying ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
             ) : (
-              <IndianRupee className="w-3.5 h-3.5" />
+              <Wallet className="w-3.5 h-3.5" />
             )}
-            {payment.paying ? "Opening Razorpay..." : `Pay ₹${price} & Unlock`}
+            {payment.paying ? "Deducting..." : `Pay ₹${price} from Wallet`}
           </button>
         )}
 
@@ -192,8 +217,13 @@ export function CardActionToolbar({
       </div>
 
       {payment?.error && (
-        <div className="text-[11px] font-medium text-rose-600 dark:text-rose-400">
-          {payment.error}
+        <div className="flex flex-wrap items-center gap-2 text-[11px] font-medium text-rose-600 dark:text-rose-400">
+          <span>{payment.error}</span>
+          {payment.needsTopup && (
+            <Link href="/wallet" className="underline font-bold text-emerald-600">
+              Add Money via UPI QR →
+            </Link>
+          )}
         </div>
       )}
     </div>

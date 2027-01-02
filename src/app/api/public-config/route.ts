@@ -7,6 +7,7 @@ export async function GET() {
   const store = readAdminStore();
   return NextResponse.json({
     site: store.site,
+    upi: store.upi,
     banner: store.banner,
     popup: store.popup,
     services: store.services,

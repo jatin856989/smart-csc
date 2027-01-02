@@ -2,52 +2,24 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-declare global {
-  interface Window {
-    Razorpay?: new (options: Record<string, unknown>) => {
-      open: () => void;
-      on: (event: string, cb: (resp: unknown) => void) => void;
-    };
-  }
-}
-
-function loadRazorpayScript(): Promise<boolean> {
-  if (typeof window === "undefined") return Promise.resolve(false);
-  if (window.Razorpay) return Promise.resolve(true);
-
-  return new Promise((resolve) => {
-    const existing = document.querySelector<HTMLScriptElement>(
-      'script[src="https://checkout.razorpay.com/v1/checkout.js"]'
-    );
-    if (existing) {
-      existing.addEventListener("load", () => resolve(true));
-      existing.addEventListener("error", () => resolve(false));
-      return;
-    }
-    const script = document.createElement("script");
-    script.src = "https://checkout.razorpay.com/v1/checkout.js";
-    script.async = true;
-    script.onload = () => resolve(true);
-    script.onerror = () => resolve(false);
-    document.body.appendChild(script);
-  });
-}
-
 export interface ServicePaymentState {
   loadingConfig: boolean;
   price: number;
   paymentRequired: boolean;
   serviceName: string;
+  authenticated: boolean;
+  walletBalance: number;
+  needsTopup: boolean;
   isLocked: boolean;
   isUnlocked: boolean;
   paying: boolean;
   lastPaymentId: string | null;
   error: string | null;
-  startPayment: (customerRef?: string) => Promise<boolean>;
+  startPayment: (detail?: string) => Promise<boolean>;
 }
 
 /**
- * Manages live Admin-configured pricing and single-card Razorpay pay-per-use unlock.
+ * Manages Admin-configured pricing + 1-click Prepaid Wallet deduction.
  * Unlock is bound to `cardFingerprint` in memory: editing any detail or refreshing auto-relocks.
  */
 export function useServicePayment(
@@ -58,136 +30,101 @@ export function useServicePayment(
   const [price, setPrice] = useState(0);
   const [paymentRequired, setPaymentRequired] = useState(false);
   const [serviceName, setServiceName] = useState(serviceId);
+  const [authenticated, setAuthenticated] = useState(false);
+  const [walletBalance, setWalletBalance] = useState(0);
   const [unlockedFp, setUnlockedFp] = useState<string | null>(null);
   const [lastPaymentId, setLastPaymentId] = useState<string | null>(null);
   const [paying, setPaying] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    let active = true;
-    fetch("/api/public-config", { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((cfg) => {
-        if (!active || !cfg?.services) return;
-        const svc = cfg.services.find((s: { id: string }) => s.id === serviceId);
+  const loadStatus = useCallback(async () => {
+    try {
+      const [cfgRes, meRes] = await Promise.all([
+        fetch("/api/public-config", { cache: "no-store" }),
+        fetch("/api/auth/me", { cache: "no-store" }),
+      ]);
+      if (cfgRes.ok) {
+        const cfg = await cfgRes.json();
+        const svc = cfg?.services?.find((s: { id: string }) => s.id === serviceId);
         if (svc) {
           setPrice(Number(svc.price) || 0);
           setPaymentRequired(Boolean(svc.paymentRequired));
           setServiceName(svc.name || serviceId);
         }
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (active) setLoadingConfig(false);
-      });
-    return () => {
-      active = false;
-    };
+      }
+      if (meRes.ok) {
+        const me = await meRes.json();
+        setAuthenticated(Boolean(me?.authenticated && me?.user));
+        setWalletBalance(Number(me?.user?.balance) || 0);
+      }
+    } catch {
+      // ignore transient network errors
+    } finally {
+      setLoadingConfig(false);
+    }
   }, [serviceId]);
+
+  useEffect(() => {
+    loadStatus();
+    const onUpdate = () => loadStatus();
+    window.addEventListener("sevacraft-wallet-updated", onUpdate);
+    return () => window.removeEventListener("sevacraft-wallet-updated", onUpdate);
+  }, [loadStatus]);
 
   const isUnlocked = !paymentRequired || price <= 0 || unlockedFp === cardFingerprint;
   const isLocked = paymentRequired && price > 0 && !isUnlocked;
+  const needsTopup = authenticated && isLocked && walletBalance < price;
 
   const startPayment = useCallback(
-    async (customerRef = "Guest"): Promise<boolean> => {
+    async (detail = ""): Promise<boolean> => {
       if (!isLocked) return true;
-      setPaying(true);
       setError(null);
 
-      try {
-        const orderRes = await fetch("/api/payments/create-order", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ serviceId, cardFingerprint, customerRef }),
-        });
-        const orderData = await orderRes.json();
-
-        if (!orderRes.ok) {
-          setError(orderData?.error || "Unable to start payment.");
-          setPaying(false);
-          return false;
-        }
-
-        if (orderData.free) {
-          setUnlockedFp(cardFingerprint);
-          setPaying(false);
-          return true;
-        }
-
-        const sdkLoaded = await loadRazorpayScript();
-        if (!sdkLoaded || !window.Razorpay) {
-          setError("Could not load Razorpay Checkout. Please check your internet connection.");
-          setPaying(false);
-          return false;
-        }
-
-        return await new Promise<boolean>((resolve) => {
-          const rzp = new window.Razorpay!({
-            key: orderData.keyId,
-            amount: orderData.amount,
-            currency: orderData.currency || "INR",
-            name: orderData.brandName || "SevaCraft Studio",
-            description: `${orderData.serviceName} (1-Time HD Export)`,
-            order_id: orderData.orderId,
-            theme: { color: "#059669" },
-            modal: {
-              ondismiss: () => {
-                setPaying(false);
-                resolve(false);
-              },
-            },
-            handler: async (response: {
-              razorpay_order_id: string;
-              razorpay_payment_id: string;
-              razorpay_signature: string;
-            }) => {
-              try {
-                const verifyRes = await fetch("/api/payments/verify", {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({
-                    ...response,
-                    serviceId,
-                    cardFingerprint,
-                  }),
-                });
-                const verifyData = await verifyRes.json();
-                if (!verifyRes.ok || !verifyData.verified) {
-                  setError(verifyData?.error || "Payment verification failed.");
-                  setPaying(false);
-                  resolve(false);
-                  return;
-                }
-                setUnlockedFp(cardFingerprint);
-                setLastPaymentId(verifyData.paymentId || response.razorpay_payment_id);
-                setPaying(false);
-                resolve(true);
-              } catch {
-                setError("Verification request failed. Please contact support with Payment ID.");
-                setPaying(false);
-                resolve(false);
-              }
-            },
-          });
-
-          rzp.on("payment.failed", (failResp: unknown) => {
-            const desc =
-              (failResp as { error?: { description?: string } })?.error?.description ||
-              "Payment failed or cancelled.";
-            setError(desc);
-            setPaying(false);
-            resolve(false);
-          });
-
-          rzp.open();
-        });
-      } catch {
-        setError("Network error while initializing payment.");
-        setPaying(false);
+      if (!authenticated) {
+        const next = typeof window !== "undefined" ? window.location.pathname : "/";
+        window.location.href = `/login?next=${encodeURIComponent(next)}`;
         return false;
       }
+
+      if (walletBalance < price) {
+        setError(`Insufficient wallet balance (₹${walletBalance}). Please add at least ₹${price} to your wallet.`);
+        return false;
+      }
+
+      setPaying(true);
+      try {
+        const res = await fetch("/api/wallet/deduct", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ serviceId, cardFingerprint, detail }),
+        });
+        const data = await res.json();
+
+        if (res.status === 401) {
+          const next = typeof window !== "undefined" ? window.location.pathname : "/";
+          window.location.href = `/login?next=${encodeURIComponent(next)}`;
+          return false;
+        }
+
+        if (!res.ok) {
+          setError(data?.error || "Could not deduct from wallet.");
+          if (typeof data?.balance === "number") setWalletBalance(data.balance);
+          return false;
+        }
+
+        setUnlockedFp(cardFingerprint);
+        if (typeof data.newBalance === "number") setWalletBalance(data.newBalance);
+        if (data.txnId) setLastPaymentId(data.txnId);
+        window.dispatchEvent(new Event("sevacraft-wallet-updated"));
+        return true;
+      } catch {
+        setError("Network error while processing wallet payment.");
+        return false;
+      } finally {
+        setPaying(false);
+      }
     },
-    [isLocked, serviceId, cardFingerprint]
+    [isLocked, authenticated, walletBalance, price, serviceId, cardFingerprint]
   );
 
   return {
@@ -195,6 +132,9 @@ export function useServicePayment(
     price,
     paymentRequired,
     serviceName,
+    authenticated,
+    walletBalance,
+    needsTopup,
     isLocked,
     isUnlocked,
     paying,

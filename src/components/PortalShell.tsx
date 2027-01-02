@@ -21,6 +21,10 @@ import {
   X,
   ChevronRight,
   ShieldCheck,
+  Wallet,
+  LogIn,
+  LogOut,
+  UserPlus,
 } from "lucide-react";
 import { TOOLS_REGISTRY } from "@/lib/toolsRegistry";
 
@@ -83,6 +87,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
   const [pubConfig, setPubConfig] = useState<PublicConfig | null>(null);
   const [bannerDismissed, setBannerDismissed] = useState(false);
   const [popupDismissed, setPopupDismissed] = useState(false);
+  const [user, setUser] = useState<{ name: string; phone: string; balance: number } | null>(null);
 
   const isAdminRoute = pathname.startsWith("/admin");
 
@@ -95,6 +100,28 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
       })
       .catch(() => {});
   }, [isAdminRoute, pathname]);
+
+  useEffect(() => {
+    if (isAdminRoute) return;
+    const loadMe = () => {
+      fetch("/api/auth/me", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((me) => {
+          setUser(me?.authenticated && me?.user ? me.user : null);
+        })
+        .catch(() => {});
+    };
+    loadMe();
+    window.addEventListener("sevacraft-wallet-updated", loadMe);
+    return () => window.removeEventListener("sevacraft-wallet-updated", loadMe);
+  }, [isAdminRoute, pathname]);
+
+  const handleUserLogout = async () => {
+    await fetch("/api/auth/logout", { method: "POST" });
+    setUser(null);
+    window.dispatchEvent(new Event("sevacraft-wallet-updated"));
+    router.refresh();
+  };
 
   useEffect(() => {
     const saved = localStorage.getItem("sevacraft_theme") || localStorage.getItem("smartcsc_theme");
@@ -212,6 +239,12 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
       <div className="flex-1 overflow-y-auto px-3 py-3 space-y-3.5">
         <div className="space-y-0.5">
           <NavLink href="/" label="Dashboard" Icon={LayoutDashboard} />
+          <NavLink
+            href="/wallet"
+            label="My Wallet & Add Money"
+            Icon={Wallet}
+            badge={user ? `₹${user.balance}` : undefined}
+          />
         </div>
 
         <div>
@@ -375,14 +408,45 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
             </button>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <Link
-              href="/tools/farmer-id"
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition"
-            >
-              <Sprout className="w-3.5 h-3.5" />
-              New Farmer Card
-            </Link>
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {user ? (
+              <>
+                <Link
+                  href="/wallet"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition"
+                  title="Open Wallet & Add Money"
+                >
+                  <Wallet className="w-3.5 h-3.5" />
+                  <span>₹{user.balance}</span>
+                  <span className="hidden sm:inline text-emerald-100 font-medium">· + Add</span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleUserLogout}
+                  className="p-2 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40 transition cursor-pointer"
+                  title={`Sign out (${user.name})`}
+                >
+                  <LogOut className="w-4 h-4" />
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                >
+                  <LogIn className="w-3.5 h-3.5" />
+                  <span>Login</span>
+                </Link>
+                <Link
+                  href="/register"
+                  className="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition"
+                >
+                  <UserPlus className="w-3.5 h-3.5" />
+                  <span>Register</span>
+                </Link>
+              </>
+            )}
 
             <button
               type="button"
