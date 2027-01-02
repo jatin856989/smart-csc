@@ -53,6 +53,7 @@ export interface TopupRequest {
   userPhone: string;
   amount: number;
   utr: string;
+  screenshot?: string;
   status: "PENDING" | "APPROVED" | "REJECTED";
   note: string;
   createdAt: string;

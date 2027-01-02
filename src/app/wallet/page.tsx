@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Wallet,
@@ -15,8 +15,45 @@ import {
   RefreshCw,
   Loader2,
   LogIn,
+  Upload,
+  Trash2,
+  MessageCircle,
+  Image as ImageIcon,
 } from "lucide-react";
 import { QrCodeImg } from "@/components/QrCodeImg";
+
+function compressScreenshot(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Could not read file."));
+    reader.onload = () => {
+      const img = new window.Image();
+      img.onerror = () => reject(new Error("Invalid image file."));
+      img.onload = () => {
+        const maxDim = 960;
+        let w = img.width;
+        let h = img.height;
+        if (w > maxDim || h > maxDim) {
+          const ratio = Math.min(maxDim / w, maxDim / h);
+          w = Math.round(w * ratio);
+          h = Math.round(h * ratio);
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          reject(new Error("Canvas not supported."));
+          return;
+        }
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL("image/jpeg", 0.74));
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  });
+}
 
 interface WalletMeResponse {
   authenticated: boolean;
@@ -33,6 +70,7 @@ interface WalletMeResponse {
     minTopup: number;
     quickAmounts: number[];
   };
+  supportPhone?: string;
   transactions?: {
     id: string;
     type: "CREDIT" | "DEBIT";
@@ -46,6 +84,7 @@ interface WalletMeResponse {
     id: string;
     amount: number;
     utr: string;
+    screenshot?: string;
     status: "PENDING" | "APPROVED" | "REJECTED";
     note: string;
     createdAt: string;
@@ -57,9 +96,12 @@ export default function WalletPage() {
   const [loading, setLoading] = useState(true);
   const [amount, setAmount] = useState<number>(200);
   const [utr, setUtr] = useState("");
+  const [screenshot, setScreenshot] = useState<string | null>(null);
+  const [uploadingImg, setUploadingImg] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [copied, setCopied] = useState(false);
   const [message, setMessage] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const loadWallet = useCallback(async () => {
     setLoading(true);
@@ -132,15 +174,42 @@ export default function WalletPage() {
     setTimeout(() => setCopied(false), 1800);
   };
 
-  const handleSubmitUtr = async (e: React.FormEvent) => {
+  const handleScreenshotChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingImg(true);
+    setMessage(null);
+    try {
+      const compressed = await compressScreenshot(file);
+      setScreenshot(compressed);
+    } catch {
+      setMessage({ type: "err", text: "Could not read screenshot. Please select a PNG or JPG image." });
+    } finally {
+      setUploadingImg(false);
+      e.target.value = "";
+    }
+  };
+
+  const handleSubmitProof = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!screenshot && utr.trim().length < 8) {
+      setMessage({
+        type: "err",
+        text: "Please upload your payment screenshot (easiest) or enter the UTR number.",
+      });
+      return;
+    }
     setSubmitting(true);
     setMessage(null);
     try {
       const res = await fetch("/api/wallet/topup-request", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ amount: validAmount, utr }),
+        body: JSON.stringify({
+          amount: validAmount,
+          utr: utr.trim(),
+          screenshot: screenshot || undefined,
+        }),
       });
       const json = await res.json();
       if (!res.ok) {
@@ -148,9 +217,10 @@ export default function WalletPage() {
         return;
       }
       setUtr("");
+      setScreenshot(null);
       setMessage({
         type: "ok",
-        text: `Top-up request for ₹${validAmount} (UTR: ${json.request.utr}) submitted! Balance will be credited right after verification.`,
+        text: `Payment proof for ₹${validAmount} submitted! Your wallet will be credited right after quick verification.`,
       });
       await loadWallet();
     } catch {
@@ -159,6 +229,13 @@ export default function WalletPage() {
       setSubmitting(false);
     }
   };
+
+  const whatsappDigits = (data.supportPhone || "").replace(/\D/g, "");
+  const whatsappUrl = whatsappDigits
+    ? `https://wa.me/${whatsappDigits.length === 10 ? `91${whatsappDigits}` : whatsappDigits}?text=${encodeURIComponent(
+        `Hi SevaCraft Admin, I have paid ₹${validAmount} via UPI for my wallet.\nName: ${data.user.name}\nMobile: ${data.user.phone}${utr ? `\nUTR: ${utr}` : ""}`
+      )}`
+    : null;
 
   return (
     <div className="space-y-6">
@@ -272,21 +349,21 @@ export default function WalletPage() {
                 <Smartphone className="w-3.5 h-3.5" /> Pay ₹{validAmount} via UPI App
               </a>
               <p className="text-[11px] text-slate-500">
-                Scan QR with PhonePe / GPay / Paytm, complete payment, then enter the 12-digit UTR number in Step 2.
+                Scan QR with PhonePe / GPay / Paytm, complete payment, then upload the payment screenshot in Step 2.
               </p>
             </div>
           </div>
         </div>
 
-        {/* Step 2: Submit 12-Digit UTR */}
+        {/* Step 2: Upload Payment Screenshot (UTR Optional) */}
         <div className="lg:col-span-2 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 flex flex-col justify-between gap-4">
-          <form onSubmit={handleSubmitUtr} className="space-y-4">
+          <form onSubmit={handleSubmitProof} className="space-y-4">
             <div>
               <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
-                Step 2: Submit UTR / Ref No.
+                Step 2: Upload Payment Screenshot
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                Enter the 12-digit UPI Transaction / UTR number after paying ₹{validAmount}.
+                Just upload your GPay / PhonePe / Paytm payment screenshot after paying ₹{validAmount}. No need to search for UTR!
               </p>
             </div>
 
@@ -313,27 +390,103 @@ export default function WalletPage() {
               />
             </div>
 
+            {/* Screenshot Upload */}
             <div>
-              <label className="block text-[11px] font-semibold text-slate-500 mb-1">
-                12-Digit UPI UTR / Reference Number *
+              <label className="block text-[11px] font-semibold text-slate-500 mb-1.5">
+                Payment Screenshot (Recommended)
               </label>
               <input
-                required
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleScreenshotChange}
+                className="sr-only"
+              />
+
+              {screenshot ? (
+                <div className="rounded-xl border border-emerald-300 dark:border-emerald-800 bg-emerald-50/40 dark:bg-emerald-950/20 p-2.5 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={screenshot}
+                      alt="Payment screenshot preview"
+                      className="w-12 h-12 rounded-lg object-cover border border-slate-200 shrink-0"
+                    />
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                        Screenshot Attached ✓
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => fileInputRef.current?.click()}
+                        className="text-[11px] text-slate-500 underline cursor-pointer"
+                      >
+                        Change image
+                      </button>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setScreenshot(null)}
+                    className="p-2 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
+                    title="Remove screenshot"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  disabled={uploadingImg}
+                  onClick={() => fileInputRef.current?.click()}
+                  className="w-full py-4 px-4 rounded-xl border-2 border-dashed border-emerald-300 dark:border-emerald-800 bg-emerald-50/40 dark:bg-emerald-950/20 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition flex flex-col items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  {uploadingImg ? (
+                    <Loader2 className="w-5 h-5 animate-spin text-emerald-600" />
+                  ) : (
+                    <Upload className="w-5 h-5 text-emerald-600" />
+                  )}
+                  <span className="text-xs font-bold text-emerald-800 dark:text-emerald-300">
+                    {uploadingImg ? "Compressing screenshot..." : "Tap to Upload Payment Screenshot"}
+                  </span>
+                  <span className="text-[10px] text-slate-500">
+                    GPay, PhonePe, Paytm or Bank receipt image
+                  </span>
+                </button>
+              )}
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+                UTR / Reference Number <span className="text-slate-400 font-normal">(Optional)</span>
+              </label>
+              <input
                 value={utr}
                 onChange={(e) => setUtr(e.target.value.toUpperCase())}
-                placeholder="e.g. 412398765432"
-                className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm font-mono focus:outline-none focus:border-emerald-500"
+                placeholder="Optional — enter only if not uploading screenshot"
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs font-mono focus:outline-none focus:border-emerald-500"
               />
             </div>
 
             <button
               type="submit"
-              disabled={submitting}
+              disabled={submitting || uploadingImg}
               className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
             >
               {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
-              Submit ₹{validAmount} Top-Up Request
+              Submit ₹{validAmount} Payment Proof
             </button>
+
+            {whatsappUrl && (
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full py-2 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/50 dark:bg-emerald-950/30 hover:bg-emerald-100/60 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center justify-center gap-1.5 transition"
+              >
+                <MessageCircle className="w-3.5 h-3.5" /> Need Instant Approval? Ping on WhatsApp
+              </a>
+            )}
           </form>
 
           {/* Recent Topup Requests Status */}
@@ -350,12 +503,28 @@ export default function WalletPage() {
                     key={r.id}
                     className="rounded-xl border border-slate-200/80 dark:border-slate-800 p-2.5 flex items-center justify-between gap-2 text-xs"
                   >
-                    <div className="min-w-0">
-                      <div className="font-bold">₹{r.amount}</div>
-                      <div className="text-[10px] font-mono text-slate-400 truncate">UTR: {r.utr}</div>
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      {r.screenshot ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={r.screenshot}
+                          alt="Proof"
+                          className="w-8 h-8 rounded-md object-cover border border-slate-200 shrink-0"
+                        />
+                      ) : (
+                        <div className="w-8 h-8 rounded-md bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0 text-slate-400">
+                          <ImageIcon className="w-3.5 h-3.5" />
+                        </div>
+                      )}
+                      <div className="min-w-0">
+                        <div className="font-bold">₹{r.amount}</div>
+                        <div className="text-[10px] font-mono text-slate-400 truncate">
+                          {r.utr ? `UTR: ${r.utr}` : "Screenshot uploaded"}
+                        </div>
+                      </div>
                     </div>
                     <span
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
                         r.status === "APPROVED"
                           ? "bg-emerald-100 text-emerald-700"
                           : r.status === "REJECTED"

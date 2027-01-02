@@ -118,6 +118,13 @@ export default function AdminDashboardPage() {
     note: "",
   });
 
+  // Payment screenshot lightbox modal
+  const [proofModal, setProofModal] = useState<{
+    image: string;
+    title: string;
+    subtitle: string;
+  } | null>(null);
+
   // Manual / Test Payment modal form
   const [showAddPay, setShowAddPay] = useState(false);
   const [newPay, setNewPay] = useState({
@@ -376,6 +383,41 @@ export default function AdminDashboardPage() {
         </div>
       </div>
 
+      {/* Payment Screenshot Lightbox Modal */}
+      {proofModal && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setProofModal(null)}
+        >
+          <div
+            className="max-w-lg w-full rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <div className="text-sm font-extrabold truncate">{proofModal.title}</div>
+                <div className="text-[11px] font-mono text-slate-500 truncate">{proofModal.subtitle}</div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setProofModal(null)}
+                className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-4 bg-slate-100 dark:bg-slate-950 flex items-center justify-center max-h-[75vh] overflow-auto">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={proofModal.image}
+                alt="Payment screenshot full view"
+                className="max-w-full max-h-[68vh] rounded-xl shadow-md object-contain"
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Toast */}
       {toast && (
         <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 px-4 py-3 rounded-xl bg-slate-900 text-white border border-emerald-500/40 shadow-2xl text-xs font-semibold">
@@ -569,7 +611,7 @@ export default function AdminDashboardPage() {
                   <tr className="text-left text-[11px] font-semibold text-slate-500 border-b border-slate-200 dark:border-slate-800">
                     <th className="py-2.5 pr-3">User</th>
                     <th className="py-2.5 pr-3">Amount</th>
-                    <th className="py-2.5 pr-3">UTR / Ref No.</th>
+                    <th className="py-2.5 pr-3">Payment Proof / UTR</th>
                     <th className="py-2.5 pr-3">Submitted At</th>
                     <th className="py-2.5 pr-3">Status</th>
                     <th className="py-2.5 text-right">Action</th>
@@ -585,8 +627,56 @@ export default function AdminDashboardPage() {
                       <td className="py-3 pr-3 font-extrabold text-sm text-emerald-600">
                         ₹{req.amount}
                       </td>
-                      <td className="py-3 pr-3 font-mono font-bold text-slate-800 dark:text-slate-200">
-                        {req.utr}
+                      <td className="py-3 pr-3">
+                        <div className="flex items-center gap-2.5">
+                          {req.screenshot && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setProofModal({
+                                  image: req.screenshot!,
+                                  title: `₹${req.amount} — ${req.userName} (${req.userPhone})`,
+                                  subtitle: req.utr ? `UTR: ${req.utr}` : `Request ID: ${req.id}`,
+                                })
+                              }
+                              className="group relative shrink-0 cursor-pointer"
+                              title="Click to view full payment screenshot"
+                            >
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={req.screenshot}
+                                alt="Payment proof"
+                                className="w-11 h-11 rounded-lg object-cover border border-emerald-300 shadow-xs group-hover:scale-105 transition"
+                              />
+                            </button>
+                          )}
+                          <div>
+                            {req.utr ? (
+                              <div className="font-mono font-bold text-slate-800 dark:text-slate-200">
+                                {req.utr}
+                              </div>
+                            ) : (
+                              <div className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                                Screenshot Proof
+                              </div>
+                            )}
+                            {req.screenshot && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setProofModal({
+                                    image: req.screenshot!,
+                                    title: `₹${req.amount} — ${req.userName} (${req.userPhone})`,
+                                    subtitle: req.utr ? `UTR: ${req.utr}` : `Request ID: ${req.id}`,
+                                  })
+                                }
+                                className="text-[10px] text-sky-600 hover:underline font-semibold cursor-pointer"
+                              >
+                                View Full Screenshot
+                              </button>
+                            )}
+                          </div>
+                        </div>
                       </td>
                       <td className="py-3 pr-3 text-slate-400 whitespace-nowrap">
                         {new Date(req.createdAt).toLocaleString()}

@@ -107,6 +107,7 @@ export async function PATCH(req: NextRequest) {
       }
 
       const now = new Date().toISOString();
+      const refLabel = topup.utr || topup.id;
       topup.status = "APPROVED";
       topup.processedAt = now;
       topup.note = String(body.approveTopup.note || "Approved by Admin");
@@ -120,15 +121,17 @@ export async function PATCH(req: NextRequest) {
         type: "CREDIT",
         amount: topup.amount,
         balanceAfter: user.balance,
-        purpose: `UPI Wallet Top-Up (UTR: ${topup.utr})`,
-        referenceId: topup.utr,
+        purpose: topup.utr
+          ? `UPI Wallet Top-Up (UTR: ${topup.utr})`
+          : "UPI Wallet Top-Up (Screenshot Verified)",
+        referenceId: refLabel,
         createdAt: now,
       });
 
       store.payments.unshift({
         id: `pay_${crypto.randomBytes(6).toString("hex")}`,
         orderId: topup.id,
-        paymentId: topup.utr,
+        paymentId: refLabel,
         serviceId: "wallet-topup",
         serviceName: "Wallet Recharge (UPI)",
         amount: topup.amount,
@@ -142,7 +145,7 @@ export async function PATCH(req: NextRequest) {
         store,
         admin.username,
         "TOPUP_APPROVED",
-        `Approved ₹${topup.amount} for ${user.name} (${user.phone}), UTR ${topup.utr}`
+        `Approved ₹${topup.amount} for ${user.name} (${user.phone}), Ref: ${refLabel}`
       );
     }
 

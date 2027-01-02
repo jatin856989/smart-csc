@@ -17,6 +17,7 @@ export async function GET() {
     authenticated: true,
     user: sanitizeUser(user),
     upi: store.upi,
+    supportPhone: store.site.supportPhone || "",
     transactions,
     topupRequests,
   });

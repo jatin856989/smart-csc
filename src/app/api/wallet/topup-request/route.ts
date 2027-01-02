@@ -18,6 +18,9 @@ export async function POST(req: NextRequest) {
       .trim()
       .toUpperCase()
       .replace(/[^A-Z0-9]/g, "");
+    const rawScreenshot = typeof body?.screenshot === "string" ? body.screenshot.trim() : "";
+    const hasValidScreenshot =
+      rawScreenshot.startsWith("data:image/") && rawScreenshot.length <= 700_000;
 
     const store = readAdminStore();
     const minTopup = store.upi.minTopup || 10;
@@ -28,21 +31,31 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       );
     }
-    if (utr.length < 10 || utr.length > 24) {
+
+    if (rawScreenshot && !hasValidScreenshot) {
       return NextResponse.json(
-        { error: "Please enter a valid 12-digit UPI UTR / Reference Number." },
+        { error: "Screenshot image is too large or invalid. Please upload a valid image." },
         { status: 400 }
       );
     }
 
-    const duplicate = store.topupRequests.some(
-      (r) => r.utr === utr && (r.status === "PENDING" || r.status === "APPROVED")
-    );
-    if (duplicate) {
+    if (!hasValidScreenshot && (utr.length < 8 || utr.length > 24)) {
       return NextResponse.json(
-        { error: "This UTR number has already been submitted. Please check your status below." },
-        { status: 409 }
+        { error: "Please upload your payment screenshot OR enter a valid UPI UTR number." },
+        { status: 400 }
       );
+    }
+
+    if (utr.length >= 8) {
+      const duplicate = store.topupRequests.some(
+        (r) => r.utr && r.utr === utr && (r.status === "PENDING" || r.status === "APPROVED")
+      );
+      if (duplicate) {
+        return NextResponse.json(
+          { error: "This UTR number has already been submitted. Please check your status below." },
+          { status: 409 }
+        );
+      }
     }
 
     const request = {
@@ -52,14 +65,15 @@ export async function POST(req: NextRequest) {
       userPhone: user.phone,
       amount,
       utr,
+      screenshot: hasValidScreenshot ? rawScreenshot : undefined,
       status: "PENDING" as const,
       note: "",
       createdAt: new Date().toISOString(),
     };
 
     store.topupRequests.unshift(request);
-    if (store.topupRequests.length > 1000) {
-      store.topupRequests = store.topupRequests.slice(0, 1000);
+    if (store.topupRequests.length > 500) {
+      store.topupRequests = store.topupRequests.slice(0, 500);
     }
     writeAdminStore(store);
 
